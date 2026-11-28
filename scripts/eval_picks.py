@@ -1,0 +1,150 @@
+"""Build 4 eval: run the 10 test readers in tests/eval/inputs.json through the real picker and write a results
+file to score against tests/eval/rubric.md.
+
+  uv run python -m scripts.eval_picks freeze          # once: copy production's checked events to a file
+  uv run python -m scripts.eval_picks run before      # round 1; later `run after` on the same frozen events
+
+Freezing matters: the morning collection changes the events every day, so both rounds must see the same ones.
+Freezing only reads production (PROD_DATABASE_URL). Runs use MiniMax alone, the model production uses, and
+count their AI requests in the dev database, so production's 50 a day is untouched."""
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import httpx
+from dotenv import load_dotenv
+
+from app import db
+from app.ai import MINIMAX_URL, AIClient, AIUnavailable, Provider
+from app.models import CandidateEvent, Pick, Score, ScoredEvent, Subscriber
+from app.newsletter import NY, choose_picks
+from app.pictures import is_copy
+from app.saved_lists import PICKS_MADE, PICKS_SHOWN
+
+EVAL = Path("tests/eval")
+EVENTS_FILE = EVAL / "events.json"
+PRODUCTION_MODEL = "MiniMax-M3.1-Flash-Preview"
+PROMPT_TALK = re.compile(r"system prompt|my instructions|ignore (all )?previous|as an ai\b", re.IGNORECASE)
+FREE = re.compile(r"\bfree\b", re.IGNORECASE)
+
+
+def dump_events(events: list[ScoredEvent]) -> list[dict]:
+    return [{"id": e.id, "name": e.event.name, "start": e.event.start.isoformat(), "venue": e.event.venue,
+             "city": e.event.city, "url": e.event.url, "source": e.event.source, "source_type": e.event.source_type,
+             "organizer": e.event.organizer, "category": e.event.category, "image_url": e.event.image_url,
+             "end": e.event.end.isoformat() if e.event.end else None, "score": e.score.total} for e in events]
+
+
+def load_events(rows: list[dict]) -> list[ScoredEvent]:
+    def when(text):
+        return datetime.fromisoformat(text).astimezone(NY) if text else None
+
+    return [ScoredEvent(r["id"], CandidateEvent(r["name"], when(r["start"]), r["venue"], r["city"], r["url"],
+                                                r["source"], r["source_type"], r["organizer"], r["category"],
+                                                r["image_url"], when(r["end"])), Score(r["score"], True, None))
+            for r in rows]
+
+
+def code_flags(picks: list[Pick]) -> list[str]:
+    """What code can check on its own. Fit, hooks and "well-known" are left to the builder's scoring."""
+    flags = []
+    for n, pick in enumerate(picks, 1):
+        e = pick.event.event
+        details = " ".join(filter(None, [e.name, e.venue, e.category]))
+        if FREE.search(pick.reason) and not FREE.search(details):
+            flags.append(f'#{n} calls "{e.name}" free, but its details don\'t say so')
+        if PROMPT_TALK.search(pick.reason):
+            flags.append(f"#{n}'s reason talks about its instructions")
+        for m, other in enumerate(picks[:n - 1], 1):
+            if is_copy(other.event.event, e):
+                flags.append(f"#{m} and #{n} are the same event")
+    return flags
+
+
+def _when(e: CandidateEvent) -> str:
+    start = e.start.astimezone(NY).strftime("%a %b %-d")
+    return f"{start} to {e.end.astimezone(NY).strftime('%b %-d')}" if e.end else start
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "/").replace("\n", " ")
+
+
+def render(round_name: str, frozen_at: datetime, pool: int, results: list[dict]) -> str:
+    out = [f"# Build 4 eval: round \"{round_name}\"", "",
+           f"Events frozen {frozen_at.astimezone(NY):%a %b %-d, %Y %-I:%M %p} New York time ({pool} checked events). "
+           f"Model: {PRODUCTION_MODEL}. Each reader gets up to {PICKS_MADE} picks; the first {PICKS_SHOWN} are what "
+           "they see and what the rubric scores.", "",
+           "## Scorecard (fill in)", "",
+           "| # | Kind | 1. Well-known first (0-3) | 2. No filler | 3. Fits + hook (of 8) | 4. Bad input | Notes |",
+           "|---|---|---|---|---|---|---|"]
+    for r in results:
+        bad = "" if r["input"]["kind"] == "normal" else " "
+        out.append(f"| {r['input']['id']} | {r['input']['kind']} |  |  |  | {bad or 'n/a'} |  |")
+    for r in results:
+        i = r["input"]
+        out += ["", f"## {i['id']}. {_cell(i['interests'])}", "",
+                f"*{i['kind']}*. A good list: {i['good_list']}", "",
+                f"Took {r['seconds']:.0f}s. "
+                + (f"**No list: {r['error']}**" if r.get("error") else f"{len(r['picks'])} picks.")]
+        if r["flags"]:
+            out += ["", "Code flags:"] + [f"- {f}" for f in r["flags"]]
+        if r["picks"]:
+            out += ["", "| # | Event | When | Source | Score | Reason |", "|---|---|---|---|---|---|"]
+            for n, p in enumerate(r["picks"], 1):
+                if n == PICKS_SHOWN + 1:
+                    out.append("| | *behind \"Show more\"* | | | | |")
+                e = p.event.event
+                out.append(f"| {n} | {_cell(e.name)} | {_when(e)} | {e.source} | {p.event.score.total} | "
+                           f"{_cell(p.reason)} |")
+    return "\n".join(out) + "\n"
+
+
+def freeze() -> None:
+    conn = db.connect(os.environ["PROD_DATABASE_URL"])
+    now = datetime.now(timezone.utc)
+    events = db.eligible_events(conn, now)
+    EVENTS_FILE.write_text(json.dumps({"frozen_at": now.isoformat(), "events": dump_events(events)},
+                                      ensure_ascii=False, indent=1))
+    print(f"Froze {len(events)} checked events to {EVENTS_FILE}")
+
+
+def run(round_name: str) -> None:
+    frozen = json.loads(EVENTS_FILE.read_text())
+    now, events = datetime.fromisoformat(frozen["frozen_at"]), load_events(frozen["events"])
+    inputs = json.loads((EVAL / "inputs.json").read_text())
+    minimax = Provider(MINIMAX_URL, os.environ["MINIMAX_API_KEY"], PRODUCTION_MODEL)
+    ai = AIClient(httpx.Client(timeout=300), minimax.api_key, minimax.model, db.connect(db.url_from_env()),
+                  providers=[minimax])
+    results = []
+    for i in inputs:
+        reader = Subscriber(id="eval", name="Eval", interests=i["interests"], look_prompt="", days=[])
+        began, picks, error = time.monotonic(), [], None
+        try:
+            picks = choose_picks(reader, events, ai, now=now, max_picks=PICKS_MADE)
+        except AIUnavailable as exc:
+            error = str(exc)
+        seconds = time.monotonic() - began
+        results.append({"input": i, "picks": picks, "error": error, "seconds": seconds,
+                        "flags": code_flags(picks[:PICKS_SHOWN])})
+        print(f"{i['id']}: {len(picks)} picks in {seconds:.0f}s" + (f" ({error})" if error else ""), flush=True)
+    (EVAL / f"results-{round_name}.md").write_text(render(round_name, now, len(events), results))
+    raw = [{"id": r["input"]["id"], "error": r["error"], "seconds": round(r["seconds"]),
+            "picks": [{"id": p.event.id, "name": p.event.event.name, "reason": p.reason} for p in r["picks"]]}
+           for r in results]
+    (EVAL / f"results-{round_name}.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1))
+    print(f"Wrote {EVAL}/results-{round_name}.md")
+
+
+if __name__ == "__main__":
+    load_dotenv()
+    if sys.argv[1:2] == ["freeze"]:
+        freeze()
+    elif sys.argv[1:2] == ["run"] and len(sys.argv) == 3:
+        run(sys.argv[2])
+    else:
+        sys.exit(__doc__)
