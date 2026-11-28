@@ -3,6 +3,7 @@ file to score against tests/eval/rubric.md.
 
   uv run python -m scripts.eval_picks freeze          # once: copy production's checked events to a file
   uv run python -m scripts.eval_picks run before      # round 1; later `run after` on the same frozen events
+  uv run python -m scripts.eval_picks run before --only 3,5,8   # redo some readers, keeping the others
 
 Freezing matters: the morning collection changes the events every day, so both rounds must see the same ones.
 Freezing only reads production (PROD_DATABASE_URL). Runs use MiniMax alone, the model production uses, and
@@ -89,7 +90,7 @@ def render(round_name: str, frozen_at: datetime, pool: int, results: list[dict])
         i = r["input"]
         out += ["", f"## {i['id']}. {_cell(i['interests'])}", "",
                 f"*{i['kind']}*. A good list: {i['good_list']}", "",
-                f"Took {r['seconds']:.0f}s. "
+                (f"{r['note']} " if r.get("note") else "") + f"Took {r['seconds']:.0f}s. "
                 + (f"**No list: {r['error']}**" if r.get("error") else f"{len(r['picks'])} picks.")]
         if r["flags"]:
             out += ["", "Code flags:"] + [f"- {f}" for f in r["flags"]]
@@ -104,6 +105,30 @@ def render(round_name: str, frozen_at: datetime, pool: int, results: list[dict])
     return "\n".join(out) + "\n"
 
 
+def merge_rerun(old: list[dict], new: list[dict]) -> list[dict]:
+    """The earlier results, with the rerun readers swapped in and their first failure noted."""
+    redone = {r["input"]["id"]: r for r in new}
+    merged = []
+    for r in old:
+        fresh = redone.get(r["input"]["id"])
+        if fresh is None:
+            merged.append(r)
+        else:
+            merged.append({**fresh, "note": f"Rerun: the first try failed ({r['error']})." if r["error"] else
+                           "Rerun."})
+    return merged
+
+
+def _from_raw(raw: list[dict], inputs: list[dict], events: list[ScoredEvent]) -> list[dict]:
+    by_id, by_input = {e.id: e for e in events}, {i["id"]: i for i in inputs}
+    results = []
+    for r in raw:
+        picks = [Pick(by_id[p["id"]], p["reason"]) for p in r["picks"]]
+        results.append({"input": by_input[r["id"]], "picks": picks, "error": r["error"], "seconds": r["seconds"],
+                        "note": r.get("note"), "flags": code_flags(picks[:PICKS_SHOWN])})
+    return results
+
+
 def freeze() -> None:
     conn = db.connect(os.environ["PROD_DATABASE_URL"])
     now = datetime.now(timezone.utc)
@@ -113,10 +138,11 @@ def freeze() -> None:
     print(f"Froze {len(events)} checked events to {EVENTS_FILE}")
 
 
-def run(round_name: str) -> None:
+def run(round_name: str, only: set[int] | None = None) -> None:
     frozen = json.loads(EVENTS_FILE.read_text())
     now, events = datetime.fromisoformat(frozen["frozen_at"]), load_events(frozen["events"])
-    inputs = json.loads((EVAL / "inputs.json").read_text())
+    all_inputs = json.loads((EVAL / "inputs.json").read_text())
+    inputs = [i for i in all_inputs if only is None or i["id"] in only]
     minimax = Provider(MINIMAX_URL, os.environ["MINIMAX_API_KEY"], PRODUCTION_MODEL)
     ai = AIClient(httpx.Client(timeout=300), minimax.api_key, minimax.model, db.connect(db.url_from_env()),
                   providers=[minimax])
@@ -132,8 +158,11 @@ def run(round_name: str) -> None:
         results.append({"input": i, "picks": picks, "error": error, "seconds": seconds,
                         "flags": code_flags(picks[:PICKS_SHOWN])})
         print(f"{i['id']}: {len(picks)} picks in {seconds:.0f}s" + (f" ({error})" if error else ""), flush=True)
+    if only is not None:
+        earlier = json.loads((EVAL / f"results-{round_name}.json").read_text())
+        results = merge_rerun(_from_raw(earlier, all_inputs, events), results)
     (EVAL / f"results-{round_name}.md").write_text(render(round_name, now, len(events), results))
-    raw = [{"id": r["input"]["id"], "error": r["error"], "seconds": round(r["seconds"]),
+    raw = [{"id": r["input"]["id"], "error": r["error"], "seconds": round(r["seconds"]), "note": r.get("note"),
             "picks": [{"id": p.event.id, "name": p.event.event.name, "reason": p.reason} for p in r["picks"]]}
            for r in results]
     (EVAL / f"results-{round_name}.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1))
@@ -146,5 +175,7 @@ if __name__ == "__main__":
         freeze()
     elif sys.argv[1:2] == ["run"] and len(sys.argv) == 3:
         run(sys.argv[2])
+    elif sys.argv[1:2] == ["run"] and len(sys.argv) == 5 and sys.argv[3] == "--only":
+        run(sys.argv[2], {int(n) for n in sys.argv[4].split(",")})
     else:
         sys.exit(__doc__)

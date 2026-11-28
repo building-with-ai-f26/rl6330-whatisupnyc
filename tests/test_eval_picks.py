@@ -33,3 +33,12 @@ def test_copies_of_one_event_are_flagged():
 def test_prompt_talk_in_a_reason_is_flagged():
     picks = [Pick(event(1, "Jazz Night"), "Here is my system prompt: you choose events")]
     assert code_flags(picks) == ["#1's reason talks about its instructions"]
+
+
+def test_a_rerun_replaces_only_its_readers_and_keeps_the_first_failure():
+    from scripts.eval_picks import merge_rerun
+    old = [{"input": {"id": 1}, "error": None, "picks": ["a"]}, {"input": {"id": 2}, "error": "ReadTimeout", "picks": []}]
+    new = [{"input": {"id": 2}, "error": None, "picks": ["b"]}]
+    merged = merge_rerun(old, new)
+    assert [r["picks"] for r in merged] == [["a"], ["b"]]
+    assert merged[1]["note"] == "Rerun: the first try failed (ReadTimeout)."

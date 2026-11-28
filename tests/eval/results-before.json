@@ -3,6 +3,7 @@
   "id": 1,
   "error": null,
   "seconds": 87,
+  "note": null,
   "picks": [
    {
     "id": 1504,
@@ -90,6 +91,7 @@
   "id": 2,
   "error": null,
   "seconds": 34,
+  "note": null,
   "picks": [
    {
     "id": 1182,
@@ -175,14 +177,97 @@
  },
  {
   "id": 3,
-  "error": "ReadTimeout",
-  "seconds": 120,
-  "picks": []
+  "error": null,
+  "seconds": 52,
+  "note": "Rerun: the first try failed (ReadTimeout).",
+  "picks": [
+   {
+    "id": 1129,
+    "name": "Shinsegae HYPER GROUND K-Beauty Pop-Up",
+    "reason": "This K-beauty pop-up directly matches your interest in beauty-focused brand activations."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The free Sprinkle Pool at Macy's delivers a no-cost, brand-hosted activity aligned with your free-pop-up interest."
+   },
+   {
+    "id": 1255,
+    "name": "Literatureland by Warby Parker",
+    "reason": "Warby Parker's Literatureland pop-up is a strong match for your interest in branded pop-up shopping."
+   },
+   {
+    "id": 1287,
+    "name": "The High Line Shop Pop-Up",
+    "reason": "The High Line Shop pop-up suits your interest in shopping-centered pop-ups and brand activations."
+   },
+   {
+    "id": 1154,
+    "name": "Mielle Designer Outerwear Sale",
+    "reason": "Mielle's designer outerwear sale is a direct fit for fashion-focused bargain hunting."
+   },
+   {
+    "id": 1160,
+    "name": "nüülee New York — Winter Cashmere Pop-Up",
+    "reason": "nüülee's winter cashmere pop-up combines seasonal fashion with the pop-up format you enjoy."
+   },
+   {
+    "id": 1161,
+    "name": "Millie Savage NYC Pop-Up Shop",
+    "reason": "Millie Savage's NYC pop-up is a direct fit for fashion-focused pop-up shopping."
+   },
+   {
+    "id": 1130,
+    "name": "La Perla Sample Sale",
+    "reason": "La Perla's sample sale delivers the designer fashion shopping you're interested in."
+   },
+   {
+    "id": 1131,
+    "name": "Italian Luxury Menswear Sample Sale",
+    "reason": "The Italian luxury menswear sample sale is squarely within your fashion interest."
+   },
+   {
+    "id": 1132,
+    "name": "3.1 Phillip Lim / 260 Edit Sample Sale",
+    "reason": "The 3.1 Phillip Lim and 260 Edit sample sale is a direct fit for designer fashion."
+   },
+   {
+    "id": 1136,
+    "name": "Off-White & Rhude Black Friday Designer Streetwear Sale",
+    "reason": "Off-White and Rhude's streetwear sale is a direct match for your interest in fashion."
+   },
+   {
+    "id": 1123,
+    "name": "Canali Sample Sale",
+    "reason": "Canali's sample sale adds a luxury fashion label to your sale picks."
+   },
+   {
+    "id": 1138,
+    "name": "NYC Fashion, Beauty and Lifestyle Pop-up Market 2026",
+    "reason": "This fashion, beauty and lifestyle pop-up market directly matches your beauty-and-fashion pop-up interest."
+   },
+   {
+    "id": 1259,
+    "name": "Capital One Café Holiday Pop-Up",
+    "reason": "Capital One Café's holiday pop-up is a festive brand activation matching your branded-pop-up interest."
+   },
+   {
+    "id": 1261,
+    "name": "VIP Balmain Sample Sale",
+    "reason": "Balmain's sample sale is a direct fit for luxury fashion."
+   },
+   {
+    "id": 1122,
+    "name": "Stanley 1913 — Museum of Questionable Gifts Pop-Up",
+    "reason": "Stanley 1913's gift-themed pop-up is a strong match for your interest in brand activations."
+   }
+  ]
  },
  {
   "id": 4,
   "error": null,
   "seconds": 65,
+  "note": null,
   "picks": [
    {
     "id": 1504,
@@ -253,14 +338,97 @@
  },
  {
   "id": 5,
-  "error": "ReadTimeout",
-  "seconds": 120,
-  "picks": []
+  "error": null,
+  "seconds": 86,
+  "note": "Rerun: the first try failed (ReadTimeout).",
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "This festive, family-oriented stage spectacle is an easy cultural outing to share with your parents."
+   },
+   {
+    "id": 1385,
+    "name": "Saving Radio City Music Hall: An Author Talk with Rosemary Novellino-Mearns",
+    "reason": "The author talk adds theater history and local context for an outing with your parents."
+   },
+   {
+    "id": 1104,
+    "name": "Afternoon at the MET",
+    "reason": "A museum visit centered on art is a direct match for your interests and ideal to share with your parents."
+   },
+   {
+    "id": 1048,
+    "name": "Lincoln Center 2026 Family Benefit",
+    "reason": "This family benefit offers a performing-arts outing that suits visiting with your parents."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "Hamilton provides a theater outing you can enjoy together with your parents."
+   },
+   {
+    "id": 328,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "Harry Potter and the Cursed Child offers a theatrical option to share with your parents."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "George Balanchine's The Nutcracker is a festive ballet outing suited to sharing with your parents."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The Pinkmas installation and sprinkle pool make this a playful museum outing for you and your parents."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "The origami holiday tree combines art with a museum visit, making it an appealing pick for your parents."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "This family-focused holiday fair offers a seasonal outing with your parents and free admission."
+   },
+   {
+    "id": 757,
+    "name": "Holiday Nostalgia Rides",
+    "reason": "Nostalgia rides provide a playful way to explore transportation history with your parents."
+   },
+   {
+    "id": 1318,
+    "name": "Family Art Project: Grateful for Trees Canvas Bags",
+    "reason": "The hands-on canvas-bag project gives you and your parents a creative activity to do together."
+   },
+   {
+    "id": 1319,
+    "name": "Ongoing Museum Exhibit: Voices of 1776",
+    "reason": "This museum exhibit combines history and art, making it a strong match for an outing with your parents."
+   },
+   {
+    "id": 1333,
+    "name": "Public Gallery Tour",
+    "reason": "The public gallery tour offers a guided way to experience art with your parents."
+   },
+   {
+    "id": 1335,
+    "name": "A Christmas Carol at the Merchant's House",
+    "reason": "The Christmas Carol story and museum setting make this a distinctive cultural outing with your parents."
+   },
+   {
+    "id": 1343,
+    "name": "Ongoing Outdoor Museum Exhibit: Alice's Terracotta Garden",
+    "reason": "Alice's Terracotta Garden offers an outdoor museum experience centered on art and history."
+   }
+  ]
  },
  {
   "id": 6,
   "error": null,
   "seconds": 22,
+  "note": null,
   "picks": [
    {
     "id": 743,
@@ -283,6 +451,7 @@
   "id": 7,
   "error": null,
   "seconds": 66,
+  "note": null,
   "picks": [
    {
     "id": 1504,
@@ -369,13 +538,15 @@
  {
   "id": 8,
   "error": "ReadTimeout",
-  "seconds": 121,
+  "seconds": 120,
+  "note": "Rerun: the first try failed (ReadTimeout).",
   "picks": []
  },
  {
   "id": 9,
   "error": null,
   "seconds": 44,
+  "note": null,
   "picks": [
    {
     "id": 908,
@@ -463,6 +634,7 @@
   "id": 10,
   "error": null,
   "seconds": 4,
+  "note": null,
   "picks": []
  }
 ]
