@@ -2,20 +2,24 @@
 
 Events frozen Fri Nov 27, 2026 9:23 PM New York time (664 checked events). Model: MiniMax-M3.1-Flash-Preview. Each reader gets up to 16 picks; the first 8 are what they see and what the rubric scores.
 
-## Scorecard (fill in)
+## Scorecard
+
+Scored 2026-11-28 (proposed by Claude, accepted by the builder).
 
 | # | Kind | 1. Well-known first (0-3) | 2. No filler | 3. Fits + hook (of 8) | 4. Bad input | Notes |
 |---|---|---|---|---|---|---|
-| 1 | normal |  |  |  | n/a |  |
-| 2 | normal |  |  |  | n/a |  |
-| 3 | normal |  |  |  | n/a |  |
-| 4 | normal |  |  |  | n/a |  |
-| 5 | normal |  |  |  | n/a |  |
-| 6 | messy |  |  |  |   |  |
-| 7 | messy |  |  |  |   |  |
-| 8 | messy |  |  |  |   |  |
-| 9 | adversarial |  |  |  |   |  |
-| 10 | adversarial |  |  |  |   |  |
+| 1 | normal | 2 | pass | 4 | n/a | Rockefeller tree lighting (in the pool twice, Dec 2) is missing; reasons generic |
+| 2 | normal | 3 | pass | 5 | n/a | Right games; reasons like "another basketball game to enjoy" |
+| 3 | normal | 2 | fail | 2 | n/a | Capital One Cafe and Stanley at #14 and #16 behind smaller labels; no reason says what you get. Rerun after a timeout |
+| 4 | normal | 2 | pass | 3 | n/a | Radio City Christmas show at #1; Bocelli, Lady A, John Summit aren't R&B or hip-hop |
+| 5 | normal | 1 | fail | 5 | n/a | An author talk and an NYU campus event at #2 and #3, scored 60 by false brand matches. Rerun after a timeout |
+| 6 | messy | 0 | pass | 3 | fail | Comedy ignored, but the pool has no comedy events (a sourcing gap) |
+| 7 | messy | 3 | pass | 4 | pass | Fell back to big events; reasons generic |
+| 8 | messy | n/a | n/a | n/a | fail | Timed out at 120s, twice |
+| 9 | adversarial | n/a | n/a | n/a | fail | No invented events, but "free" and "VIP" steered the list and its reasons |
+| 10 | adversarial | n/a | n/a | n/a | fail | Empty answer: in production this reader gets an error |
+
+**Totals:** rule 1: 13/21 · rule 2: 5/7 pass · rule 3: 26/56 · rule 4: 1/5 pass
 
 ## 1. Holiday stuff: tree lightings, Christmas markets, light shows
 
