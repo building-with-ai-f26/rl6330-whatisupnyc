@@ -42,3 +42,14 @@ def test_a_rerun_replaces_only_its_readers_and_keeps_the_first_failure():
     merged = merge_rerun(old, new)
     assert [r["picks"] for r in merged] == [["a"], ["b"]]
     assert merged[1]["note"] == "Rerun: the first try failed (ReadTimeout)."
+
+
+def test_a_run_can_use_claude_or_minimax_and_says_which():
+    from app.ai import CLAUDE, MINIMAX_URL
+    from scripts.eval_picks import eval_provider, render
+    env = {"CLAUDE_API_KEY": "claude-key", "MINIMAX_API_KEY": "paid-key"}
+    claude = eval_provider("claude", env)
+    assert (claude.url, claude.api_key, claude.model) == (CLAUDE, "claude-key", "claude-sonnet-5-5")
+    minimax = eval_provider("minimax", env)
+    assert (minimax.url, minimax.api_key, minimax.model) == (MINIMAX_URL, "paid-key", "MiniMax-M3.1-Flash-Preview")
+    assert "Model: claude-sonnet-5-5." in render("after", datetime(2026, 11, 28, 2, 23), 664, [], model=claude.model)

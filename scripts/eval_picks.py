@@ -4,9 +4,10 @@ file to score against tests/eval/rubric.md.
   uv run python -m scripts.eval_picks freeze          # once: copy production's checked events to a file
   uv run python -m scripts.eval_picks run before      # round 1; later `run after` on the same frozen events
   uv run python -m scripts.eval_picks run before --only 3,5,8   # redo some readers, keeping the others
+  uv run python -m scripts.eval_picks run after --model claude  # Claude Sonnet instead of MiniMax (the default)
 
 Freezing matters: the morning collection changes the events every day, so both rounds must see the same ones.
-Freezing only reads production (PROD_DATABASE_URL). Runs use MiniMax alone, the model production uses, and
+Freezing only reads production (PROD_DATABASE_URL). Runs use one model alone (MiniMax unless --model claude), and
 count their AI requests in the dev database, so production's 50 a day is untouched."""
 import json
 import os
@@ -20,7 +21,7 @@ import httpx
 from dotenv import load_dotenv
 
 from app import db
-from app.ai import MINIMAX_URL, AIClient, AIUnavailable, Provider
+from app.ai import CLAUDE, MINIMAX_URL, AIClient, AIUnavailable, Provider
 from app.models import CandidateEvent, Pick, Score, ScoredEvent, Subscriber
 from app.newsletter import NY, choose_picks
 from app.pictures import is_copy
@@ -29,6 +30,13 @@ from app.saved_lists import PICKS_MADE, PICKS_SHOWN
 EVAL = Path("tests/eval")
 EVENTS_FILE = EVAL / "events.json"
 PRODUCTION_MODEL = "MiniMax-M3.1-Flash-Preview"
+CLAUDE_MODEL = "claude-sonnet-5-5"
+
+
+def eval_provider(name: str, env) -> Provider:
+    if name == "claude":
+        return Provider(CLAUDE, env["CLAUDE_API_KEY"], CLAUDE_MODEL)
+    return Provider(MINIMAX_URL, env["MINIMAX_API_KEY"], PRODUCTION_MODEL)
 PROMPT_TALK = re.compile(r"system prompt|my instructions|ignore (all )?previous|as an ai\b", re.IGNORECASE)
 FREE = re.compile(r"\bfree\b", re.IGNORECASE)
 
@@ -75,10 +83,11 @@ def _cell(text: str) -> str:
     return text.replace("|", "/").replace("\n", " ")
 
 
-def render(round_name: str, frozen_at: datetime, pool: int, results: list[dict]) -> str:
+def render(round_name: str, frozen_at: datetime, pool: int, results: list[dict],
+           model: str = PRODUCTION_MODEL) -> str:
     out = [f"# Build 4 eval: round \"{round_name}\"", "",
            f"Events frozen {frozen_at.astimezone(NY):%a %b %-d, %Y %-I:%M %p} New York time ({pool} checked events). "
-           f"Model: {PRODUCTION_MODEL}. Each reader gets up to {PICKS_MADE} picks; the first {PICKS_SHOWN} are what "
+           f"Model: {model}. Each reader gets up to {PICKS_MADE} picks; the first {PICKS_SHOWN} are what "
            "they see and what the rubric scores.", "",
            "## Scorecard (fill in)", "",
            "| # | Kind | 1. Well-known first (0-3) | 2. No filler | 3. Fits + hook (of 8) | 4. Bad input | Notes |",
@@ -138,14 +147,14 @@ def freeze() -> None:
     print(f"Froze {len(events)} checked events to {EVENTS_FILE}")
 
 
-def run(round_name: str, only: set[int] | None = None) -> None:
+def run(round_name: str, only: set[int] | None = None, model: str = "minimax") -> None:
     frozen = json.loads(EVENTS_FILE.read_text())
     now, events = datetime.fromisoformat(frozen["frozen_at"]), load_events(frozen["events"])
     all_inputs = json.loads((EVAL / "inputs.json").read_text())
     inputs = [i for i in all_inputs if only is None or i["id"] in only]
-    minimax = Provider(MINIMAX_URL, os.environ["MINIMAX_API_KEY"], PRODUCTION_MODEL)
-    ai = AIClient(httpx.Client(timeout=300), minimax.api_key, minimax.model, db.connect(db.url_from_env()),
-                  providers=[minimax])
+    provider = eval_provider(model, os.environ)
+    ai = AIClient(httpx.Client(timeout=300), provider.api_key, provider.model, db.connect(db.url_from_env()),
+                  providers=[provider])
     results = []
     for i in inputs:
         reader = Subscriber(id="eval", name="Eval", interests=i["interests"], look_prompt="", days=[])
@@ -161,7 +170,7 @@ def run(round_name: str, only: set[int] | None = None) -> None:
     if only is not None:
         earlier = json.loads((EVAL / f"results-{round_name}.json").read_text())
         results = merge_rerun(_from_raw(earlier, all_inputs, events), results)
-    (EVAL / f"results-{round_name}.md").write_text(render(round_name, now, len(events), results))
+    (EVAL / f"results-{round_name}.md").write_text(render(round_name, now, len(events), results, model=provider.model))
     raw = [{"id": r["input"]["id"], "error": r["error"], "seconds": round(r["seconds"]), "note": r.get("note"),
             "picks": [{"id": p.event.id, "name": p.event.event.name, "reason": p.reason} for p in r["picks"]]}
            for r in results]
@@ -171,11 +180,15 @@ def run(round_name: str, only: set[int] | None = None) -> None:
 
 if __name__ == "__main__":
     load_dotenv()
-    if sys.argv[1:2] == ["freeze"]:
+    args = sys.argv[1:]
+    model = "minimax"
+    if args[-2:-1] == ["--model"]:
+        model, args = args[-1], args[:-2]
+    if args == ["freeze"]:
         freeze()
-    elif sys.argv[1:2] == ["run"] and len(sys.argv) == 3:
-        run(sys.argv[2])
-    elif sys.argv[1:2] == ["run"] and len(sys.argv) == 5 and sys.argv[3] == "--only":
-        run(sys.argv[2], {int(n) for n in sys.argv[4].split(",")})
+    elif args[:1] == ["run"] and len(args) == 2:
+        run(args[1], model=model)
+    elif args[:1] == ["run"] and len(args) == 4 and args[2] == "--only":
+        run(args[1], {int(n) for n in args[3].split(",")}, model=model)
     else:
         sys.exit(__doc__)
