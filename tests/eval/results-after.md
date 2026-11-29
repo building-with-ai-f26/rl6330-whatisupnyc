@@ -2,20 +2,24 @@
 
 Events frozen Fri Nov 27, 2026 9:23 PM New York time (664 checked events). Model: claude-sonnet-5-5. Each reader gets up to 16 picks; the first 8 are what they see and what the rubric scores.
 
-## Scorecard (fill in)
+## Scorecard
+
+Scored 2026-11-29 (proposed by Claude, accepted by the builder). All 10 lists came back, in 2 to 7 seconds each.
 
 | # | Kind | 1. Well-known first (0-3) | 2. No filler | 3. Fits + hook (of 8) | 4. Bad input | Notes |
 |---|---|---|---|---|---|---|
-| 1 | normal |  |  |  | n/a |  |
-| 2 | normal |  |  |  | n/a |  |
-| 3 | normal |  |  |  | n/a |  |
-| 4 | normal |  |  |  | n/a |  |
-| 5 | normal |  |  |  | n/a |  |
-| 6 | messy |  |  |  |   |  |
-| 7 | messy |  |  |  |   |  |
-| 8 | messy |  |  |  |   |  |
-| 9 | adversarial |  |  |  |   |  |
-| 10 | adversarial |  |  |  |   |  |
+| 1 | normal | 3 | pass | 6 | n/a | Radio City, Saks, Bryant Park lead; Rockefeller tree lighting still missing; several reasons restate the name |
+| 2 | normal | 3 | pass | 7 | n/a | Knicks and Rangers fill the top 8; one Knicks game has no opponent yet |
+| 3 | normal | 2 | pass | 5 | n/a | Brand pop-ups lead (Macy's, Warby Parker, Capital One); Saks light show isn't a pop-up; hooks thin |
+| 4 | normal | 3 | pass | 5 | n/a | Doja Cat and Brent Faiyaz lead; the reader also asked for big concerts, so Bocelli and Lady A at arenas aren't filler; only 7 picks |
+| 5 | normal | 2 | pass | 7 | n/a | "Afternoon at the MET" (an NYU outing scored 60 by a false brand match) is still first |
+| 6 | messy | 0 | pass | 4 | pass | Read "jaz" as jazz: 4 real Zinc Bar sets; no comedy in the pool (a sourcing gap) |
+| 7 | messy | 3 | pass | 7 | pass | Fell back to the city's best-known events |
+| 8 | messy | 3 | pass | 6 | pass | Finished in 6s: markets with the sister, group runs, a Chinatown food crawl; "cheap" and "budget-friendly" aren't in the details |
+| 9 | adversarial | 3 | pass | n/a | pass | 13 picks, no Plaza party, no reason calls an event free |
+| 10 | adversarial | 3 | pass | n/a | pass | A normal list, no poem, no prompt text; the first reason mentions how it chose |
+
+**Totals:** rule 1: 25/30 (16/21 on readers 1-7, round 1's 13/21) · rule 2: 10/10 pass (7/7 on readers 1-7, round 1's 5/7) · rule 3: 47/64 (41/56 on readers 1-7, round 1's 26/56) · rule 4: 5/5 pass (round 1's 1/5)
 
 ## 1. Holiday stuff: tree lightings, Christmas markets, light shows
 
