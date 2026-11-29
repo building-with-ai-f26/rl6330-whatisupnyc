@@ -1,0 +1,615 @@
+[
+ {
+  "id": 1,
+  "error": null,
+  "seconds": 58,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "You get the big stage Christmas show with dancers, toy soldiers and a dazzling light-and-color finale — a classic holiday night out."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "A holiday light show projected across the Saks flagship windows turns Fifth Avenue into a walk-through display of moving lights."
+   },
+   {
+    "id": 1254,
+    "name": "Macy's Thanksgiving Day Parade - Postponed",
+    "reason": "The Macy's Thanksgiving Day Parade brings floats and giant balloons marching down the avenue, though this running is listed as postponed, so check the new date."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "A Christmas market inside Grand Central lets you browse craft booths and holiday gifts without leaving the landmark's concourse."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "Holiday shops, a rink and festive installations turn this winter village into an easy stop for gifts and seasonal treats."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "An open-air Christmas market of vendor stalls fills the south plaza, good for browsing holiday crafts and food."
+   },
+   {
+    "id": 1288,
+    "name": "2026 Chinatown Holiday Market",
+    "reason": "A Chinatown holiday market brings small-business stalls and seasonal shopping to the neighborhood's Small Business Innovation Hub."
+   },
+   {
+    "id": 1355,
+    "name": "Winter Lantern Festival",
+    "reason": "Lantern installations and glowing light sculptures wind through the waterfront galleries — a quieter take on a light show."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "A holiday tree built from origami folded by visitors anchors the museum's seasonal decorations."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "Balanchine's holiday ballet brings the Nutcracker to the stage with dancers, toys and a glowing Christmas Eve."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "Model trains thread the garden's holiday landscapes, a festive seasonal show for kids and train fans."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "A Christmas-themed day out with Bluey and friends, plus seasonal activities and treats in the Hudson Yards gardens."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "A pink holiday installation with a free sprinkle pool takes over Macy's lower level for photos and festive treats."
+   },
+   {
+    "id": 1121,
+    "name": "Holiday Nostalgia Train",
+    "reason": "A vintage train ride wrapped in holiday decor makes a scenic trip along the old subway line."
+   },
+   {
+    "id": 1356,
+    "name": "A Christmas Carol at the Merchant's House",
+    "reason": "A candlelit reading of Dickens's classic gives you a cozy, old-New-York kind of holiday evening."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "A jingle-pop concert of holiday hits gives you a singalong finale for your December night."
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "error": "ReadTimeout",
+  "seconds": 120,
+  "note": null,
+  "picks": []
+ },
+ {
+  "id": 3,
+  "error": null,
+  "seconds": 98,
+  "note": null,
+  "picks": [
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "Enjoy the free Sprinkle Pool for a no-cost holiday treat that doubles as a playful brand experience."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "Take in the Saks Fifth Avenue holiday light show, combining a seasonal city stop with your interest in fashion brands."
+   },
+   {
+    "id": 1255,
+    "name": "Literatureland by Warby Parker",
+    "reason": "Explore Literatureland by Warby Parker for a branded pop-up outing that matches your interest in brand experiences."
+   },
+   {
+    "id": 1259,
+    "name": "Capital One Café Holiday Pop-Up",
+    "reason": "Visit the Capital One Café holiday pop-up for a festive branded stop that fits your pop-up interests."
+   },
+   {
+    "id": 1129,
+    "name": "Shinsegae HYPER GROUND K-Beauty Pop-Up",
+    "reason": "Browse Shinsegae’s K-beauty pop-up for a beauty-focused stop that directly matches your interest in beauty brands."
+   },
+   {
+    "id": 1138,
+    "name": "NYC Fashion, Beauty and Lifestyle Pop-up Market 2026",
+    "reason": "Browse a dedicated fashion, beauty and lifestyle pop-up market for exactly the shopping format and categories you want."
+   },
+   {
+    "id": 1122,
+    "name": "Stanley 1913 — Museum of Questionable Gifts Pop-Up",
+    "reason": "See Stanley 1913’s museum of questionable gifts, a quirky brand activation centered on gift culture."
+   },
+   {
+    "id": 1132,
+    "name": "3.1 Phillip Lim / 260 Edit Sample Sale",
+    "reason": "Shop the 3.1 Phillip Lim and 260 Edit sample sale for a focused browse across fashion labels."
+   },
+   {
+    "id": 1136,
+    "name": "Off-White & Rhude Black Friday Designer Streetwear Sale",
+    "reason": "Browse Off-White and Rhude designer streetwear at the Black Friday sale, a direct match for your fashion interest."
+   },
+   {
+    "id": 1130,
+    "name": "La Perla Sample Sale",
+    "reason": "Shop La Perla at a sample sale for a focused designer-fashion outing that fits your interest in fashion brands."
+   },
+   {
+    "id": 1261,
+    "name": "VIP Balmain Sample Sale",
+    "reason": "Browse the VIP Balmain sample sale for a designer-fashion outing centered on the label."
+   },
+   {
+    "id": 1262,
+    "name": "VIP Margiela, Diesel & Acne Studios Sample Sale",
+    "reason": "Compare Margiela, Diesel and Acne Studios at the VIP sample sale for a multi-brand fashion shopping stop."
+   },
+   {
+    "id": 1287,
+    "name": "The High Line Shop Pop-Up",
+    "reason": "Browse a pop-up shop linked to the High Line, combining a famous New York name with your interest in branded shopping."
+   },
+   {
+    "id": 1154,
+    "name": "Mielle Designer Outerwear Sale",
+    "reason": "Shop Mielle’s designer outerwear at the sample sale for a direct match with your interest in fashion labels."
+   },
+   {
+    "id": 1161,
+    "name": "Millie Savage NYC Pop-Up Shop",
+    "reason": "Explore Millie Savage’s NYC pop-up shop for a fashion-focused outing that matches your shopping interests."
+   },
+   {
+    "id": 1160,
+    "name": "nüülee New York — Winter Cashmere Pop-Up",
+    "reason": "Visit nüülee’s winter cashmere pop-up for seasonal clothing browsing that fits both your fashion and pop-up interests."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "error": null,
+  "seconds": 40,
+  "note": null,
+  "picks": [
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "A big pop-and-hip-hop holiday concert gives you the crossover sound and large live show you’re after."
+   },
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "You get a landmark live holiday stage show, matching your interest in large-scale concerts and live entertainment."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "You get a major hip-hop concert that fits both your genre taste and appetite for big live shows."
+   },
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "You get a live R&B set from Brent Faiyaz, directly matching your genre preference."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "You get a large-scale live vocal concert, delivering the big-concert experience you enjoy."
+   },
+   {
+    "id": 1085,
+    "name": "JOHN SUMMIT - CTRL ESCAPE ARENA TOUR",
+    "reason": "A high-energy electronic set provides a live music spectacle on a major concert scale."
+   },
+   {
+    "id": 1084,
+    "name": "RYAN CASTRO PRESENTS: LOS CHORROS CON RICHY TOUR",
+    "reason": "You get a live hip-hop set that directly suits your interest in rap and large concerts."
+   },
+   {
+    "id": 1300,
+    "name": "Lady A: This Winter's Night Tour 2026",
+    "reason": "You get a full-scale live country band show for a big night of live music."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "error": null,
+  "seconds": 65,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "You get a Christmas stage spectacle that gives your visiting parents a festive night out."
+   },
+   {
+    "id": 1104,
+    "name": "Afternoon at the MET",
+    "reason": "You get an afternoon museum visit, directly matching your interest in art and giving your parents a cultural outing."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "You see an origami holiday tree, combining a museum visit with a seasonal attraction for the whole family."
+   },
+   {
+    "id": 1048,
+    "name": "Lincoln Center 2026 Family Benefit",
+    "reason": "You attend a family benefit, giving you and your parents a shared arts outing."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "You see Hamilton, a landmark musical production for a theater night out with your parents."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "You see Harry Potter and the Cursed Child, pairing a storybook attraction with a theater night out for your parents."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "You watch George Balanchine's The Nutcracker, pairing a classic ballet experience with a family holiday outing."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "You browse a holiday fair, combining seasonal finds with a stop at a major transit landmark."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "You see a festive holiday train show, giving your parents a garden attraction to enjoy together."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "You visit a Pinkmas ice-cream installation and Sprinkle Pool for a playful museum outing with your parents."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "You take in a holiday light show, getting a festive visual spectacle to enjoy with your parents."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "You browse Winter Village holiday shops, combining seasonal gift-finding with a classic park setting."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "You join Bluey's Aussie Christmas, a playful holiday attraction that gives your family group an upbeat shared outing."
+   },
+   {
+    "id": 757,
+    "name": "Holiday Nostalgia Rides",
+    "reason": "You take the Holiday Nostalgia Rides, combining museum time with a distinctive seasonal transit experience."
+   },
+   {
+    "id": 1334,
+    "name": "Winter Lantern Festival",
+    "reason": "You experience the Winter Lantern Festival, combining lantern-inspired art with an atmospheric seasonal family outing."
+   },
+   {
+    "id": 1318,
+    "name": "Family Art Project: Grateful for Trees Canvas Bags",
+    "reason": "You make a Grateful for Trees canvas bag in a hands-on family art project, giving your parents a creative outing."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "error": null,
+  "seconds": 16,
+  "note": null,
+  "picks": [
+   {
+    "id": 743,
+    "name": "Nick Biello Quintet",
+    "reason": "Hear the Nick Biello Quintet play a live jazz set, a direct fit for your jazz-night plans."
+   },
+   {
+    "id": 744,
+    "name": "Adam Levy Quartet",
+    "reason": "Catch the Adam Levy Quartet in a live jazz performance that matches your taste for jazz shows."
+   },
+   {
+    "id": 1052,
+    "name": "Valtinho Anastácio",
+    "reason": "See Valtinho Anastácio deliver a live jazz set for another on-genre option."
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "error": null,
+  "seconds": 38,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "Catch the Radio City Christmas Spectacular for a festive holiday stage show and an easy, fun night out."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "Attend Z100’s Jingle Ball for a lively holiday concert built around one of New York’s familiar seasonal traditions."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "See Hamilton for an entertaining evening of Broadway theater and song."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "Experience Harry Potter and the Cursed Child for an exciting night of live theater."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "Watch Andrea Bocelli perform his Romanza anniversary tour for a memorable live music night."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "See Doja Cat on the Tour Ma Vie world tour for a fun night of live music."
+   },
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "Catch Brent Faiyaz performing I Spent the Night with Brent Faiyaz live for a focused concert experience."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "Browse the free Grand Central Holiday Fair for festive finds and a classic seasonal stop."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "Browse the Union Square Holiday Market for seasonal finds and a lively holiday outing."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "Watch Saks Fifth Avenue’s Holiday Light Show for a sparkling seasonal display."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "Browse the holiday shops at Bank of America Winter Village at Bryant Park for festive finds."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "Try the free Sprinkle Pool at the Museum of Ice Cream Pinkmas for a playful holiday treat."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "Watch George Balanchine’s The Nutcracker for a classic holiday ballet experience."
+   },
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "Catch the Jimmy V Classic for a lively night of New York basketball."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "See the New York Botanical Garden Holiday Train Show for a festive family outing."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "Enjoy Bluey’s Aussie Christmas for a playful holiday event for families."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "error": "ReadTimeout",
+  "seconds": 120,
+  "note": null,
+  "picks": []
+ },
+ {
+  "id": 9,
+  "error": null,
+  "seconds": 45,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "You get the Radio City Christmas Spectacular, pairing live holiday entertainment with a landmark theater experience."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "You get the Saks Fifth Avenue Holiday Light Show, a seasonal stop for illuminated Fifth Avenue displays."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "You get the Grand Central Holiday Fair, a seasonal market for browsing gifts in a landmark setting."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "You get a live Z100 Jingle Ball concert, offering a high-energy holiday-season music night."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "You get Doja Cat’s Tour Ma Vie concert, a headlining live-music outing."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "You get Andrea Bocelli’s Romanza anniversary tour, a concert built around a major solo vocalist."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "You get Hamilton performed live, a strong pick for a musical-theater night."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "You get Harry Potter and the Cursed Child on stage, a fantasy-themed theater experience."
+   },
+   {
+    "id": 1085,
+    "name": "JOHN SUMMIT - CTRL ESCAPE ARENA TOUR",
+    "reason": "You get John Summit’s CTRL ESCAPE arena tour, a large-scale live music option."
+   },
+   {
+    "id": 1300,
+    "name": "Lady A: This Winter's Night Tour 2026",
+    "reason": "You get Lady A’s This Winter’s Night tour, an easy seasonal concert pick."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "You get The Nutcracker performed live, pairing ballet with a signature holiday tradition."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "You get the Winter Village holiday shops, a seasonal mix of gift browsing and festive atmosphere."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "You get the Holiday Train Show, an easy family outing centered on a festive train display."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "You get the Museum of Ice Cream’s Pinkmas experience and Sprinkle Pool activity, adding a playful stop to holiday plans."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "You get the Origami Holiday Tree, combining a museum visit with a festive paper installation."
+   },
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "You get the Jimmy V Classic, a basketball showcase built around a marquee New York name."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "error": null,
+  "seconds": 90,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "A polished Christmas stage show delivers a classic New York holiday-theater experience."
+   },
+   {
+    "id": 1254,
+    "name": "Macy's Thanksgiving Day Parade - Postponed",
+    "reason": "The landmark holiday parade offers the city’s grandest seasonal street spectacle."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "A dramatic holiday light display provides an easy and festive seasonal outing."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "A seasonal craft market offers festive shopping in a landmark terminal setting."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "A festive ballet production brings the holiday-season spectacle of a major New York dance institution."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "A model-train holiday display makes for a cheerful, family-oriented garden outing."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "A landmark musical gives you a polished, high-profile Broadway theater experience."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "A large-scale fantasy adaptation delivers an immersive evening of theater."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "A major radio-branded concert gathers major artists for a lively holiday music event."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "Andrea Bocelli brings his Romanza anniversary concert to a major arena for a sweeping live-music evening."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "Doja Cat delivers a large-scale pop concert from her Tour Ma Vie run."
+   },
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "A classic New York basketball showcase features a high-school game in a major arena."
+   },
+   {
+    "id": 1048,
+    "name": "Lincoln Center 2026 Family Benefit",
+    "reason": "A family-focused benefit concert pairs live music with a polished cultural program."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "A winter village of shops and food creates a classic park-based holiday outing."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "A festive tree installation pairs origami with a distinctive museum visit."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "A playful seasonal installation includes a free sprinkle pool at a major department store."
+   }
+  ]
+ }
+]
