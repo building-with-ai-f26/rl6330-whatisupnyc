@@ -574,6 +574,19 @@ def save_for_later(conn: Database, user_id: str, event_id: int, now: datetime) -
         )
 
 
+def save_all_for_later(conn: Database, user_id: str, event_ids: list[int], now: datetime) -> None:
+    """The events a new reader tapped on the start page, in one round trip. The route checked each is
+    an event the site still recommends."""
+    if not event_ids:
+        return
+    with conn.connection() as c:
+        c.cursor().executemany(
+            "INSERT INTO saved_for_later (user_id, event_id, saved_at) VALUES (%s, %s, %s)"
+            " ON CONFLICT (user_id, event_id) DO NOTHING",
+            [(user_id, event_id, now) for event_id in event_ids],
+        )
+
+
 def unsave(conn: Database, user_id: str, event_id: int) -> None:
     with as_reader(conn, user_id) as c:
         c.execute("DELETE FROM saved_for_later WHERE user_id = %s AND event_id = %s", (user_id, event_id))
