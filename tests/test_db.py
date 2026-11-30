@@ -5,7 +5,7 @@ import pytest
 
 from app import db
 from app.models import CandidateEvent, Pick, Score
-from tests.conftest import NY, TEST_URL, make_event
+from tests.conftest import MIGRATIONS, NY, TEST_URL, make_event
 
 NOW = datetime(2026, 11, 2, 12, tzinfo=NY)
 
@@ -339,7 +339,81 @@ def test_reader_can_still_remove_their_own_saves_and_ratings(conn):
 def test_dashboard_data_in_one_lookup(conn):
     a = reader(conn)
     one, two = listed(conn, a, "One", "Two")
-    db.save_for_later(conn, a, two, NOW)
+    db.set_mark(conn, a, None, two, "liked", True, NOW)
+    db.set_mark(conn, a, None, one, "going", True, NOW)
     db.rate_event(conn, a, one, 4, NOW)
-    saved, rated, history = db.dashboard_data(conn, a)
-    assert (saved, rated, history) == ([two], {one: 4}, {one, two})
+    assert db.dashboard_data(conn, a) == ([two], [one], {one: 4})
+
+
+# Likes, Going and Didn't go, per list (list_marks). Events from make_event start Nov 7, after NOW.
+AFTER = datetime(2026, 11, 8, 12, tzinfo=NY)
+
+
+def first_list(conn, user) -> int:
+    return db.reader_lists(conn, user)[0][0]
+
+
+def test_marks_belong_to_one_list(conn):
+    a = reader(conn)
+    (one,) = listed(conn, a, "One")
+    first, second = first_list(conn, a), db.add_list(conn, a, "Sport", "games", ["Friday"], 8, NOW)
+    assert db.set_mark(conn, a, first, one, "liked", True, NOW)
+    assert db.marked_ids(conn, a, first, "liked") == [one]
+    assert db.marked_ids(conn, a, None, "liked") == [one]  # None is the first list
+    assert db.marked_ids(conn, a, second, "liked") == []
+    assert db.set_mark(conn, a, first, one, "liked", False, NOW)
+    assert db.marked_ids(conn, a, first, "liked") == []
+
+
+def test_a_mark_needs_the_event_on_the_readers_lists(conn):
+    a, b = reader(conn), reader(conn)
+    (bs,) = listed(conn, b, "Bs")
+    never = db.save_event(conn, make_event(name="Never", url="https://reliable.example/never"), Score(40, True))
+    for event_id in (bs, never, 999999):
+        assert not db.set_mark(conn, a, None, event_id, "liked", True, NOW)
+    assert db.marked_ids(conn, a, None, "liked") == []
+    # Another reader's list can't be marked either.
+    (mine,) = listed(conn, a, "Mine")
+    assert not db.set_mark(conn, a, first_list(conn, b), mine, "liked", True, NOW)
+
+
+def test_going_only_before_and_didnt_go_only_after(conn):
+    a = reader(conn)
+    one, two = listed(conn, a, "One", "Two")
+    assert not db.set_mark(conn, a, None, one, "going", True, AFTER)  # already happened
+    assert db.set_mark(conn, a, None, one, "going", True, NOW)
+    assert not db.set_mark(conn, a, None, one, "skipped", True, NOW)  # hasn't happened yet
+    assert not db.set_mark(conn, a, None, two, "skipped", True, AFTER)  # wasn't going
+    assert db.set_mark(conn, a, None, one, "skipped", True, AFTER)
+    assert db.marked_ids(conn, a, None, "going") == []
+    assert db.marked_ids(conn, a, None, "skipped") == [one]
+
+
+def test_rate_went_needs_going_and_over(conn):
+    a = reader(conn)
+    (one,) = listed(conn, a, "One")
+    assert not db.rate_went(conn, a, None, one, 4, AFTER)  # not going
+    db.set_mark(conn, a, None, one, "going", True, NOW)
+    assert not db.rate_went(conn, a, None, one, 4, NOW)  # not over yet
+    assert db.rate_went(conn, a, None, one, 4, AFTER)
+    assert db.rate_went(conn, a, None, one, 2, AFTER)
+    assert db.ratings(conn, a) == {one: 2}
+
+
+def test_like_all_puts_sign_up_taps_on_a_list(conn):
+    a = reader(conn)
+    one = db.save_event(conn, make_event(name="Tapped", url="https://reliable.example/t"), Score(40, True))
+    db.like_all(conn, a, first_list(conn, a), [one], NOW)
+    assert db.marked_ids(conn, a, None, "liked") == [one]
+
+
+def test_existing_saved_events_become_likes_on_the_first_list(conn):
+    a = reader(conn)
+    one, two = listed(conn, a, "One", "Two")
+    db.add_list(conn, a, "Sport", "games", ["Friday"], 8, NOW)
+    with conn.connection() as c:
+        c.execute("insert into saved_for_later (user_id, event_id, saved_at) values (%s, %s, %s), (%s, %s, %s)",
+                  (a, one, NOW, a, two, NOW + timedelta(minutes=1)))
+        migration = (MIGRATIONS / "20261130000000_list_marks.sql").read_text()
+        c.execute(migration[migration.index("-- Move saved events"):])
+    assert db.marked_ids(conn, a, None, "liked") == [two, one]

@@ -24,17 +24,21 @@ def test_focus_ring_is_black_on_white_and_yellow_on_black():
     assert re.search(r"\.sign[^{]*\{[^}]*--focus-ring: var\(--taxi\)", BASE_CSS)
 
 
-# 2. Save is one toggle that says whether it's on, and saving is announced.
-def test_save_is_a_toggle_with_a_steady_name(conn, sites):
-    # The visible words stay "Save for later", so they are also its name (WCAG 2.5.3): voice
-    # control users can say them. aria-pressed and the check mark show it's on.
+# 2. Like and Going are toggles that say whether they're on, and each change is announced.
+def test_like_and_going_are_toggles_with_steady_names(conn, sites):
+    # The visible words stay "Like" and "Going", so they are also the names (WCAG 2.5.3): voice
+    # control users can say them. The icons are hidden from screen readers; aria-pressed shows it's on.
     client, ai, ids = ready(conn, sites)
     jazz = ids["Jazz Night"]
     card = card_html(client.get("/newsletter").text, jazz)
-    assert 'aria-pressed="false">Save for later</button>' in card
-    client.post(f"/events/{jazz}/save")
+    assert 'aria-pressed="false"><span aria-hidden="true">♥</span> Like</button>' in card
+    assert 'aria-pressed="false"><span aria-hidden="true">✓</span> Going</button>' in card
+    client.post(f"/events/{jazz}/like")
+    client.post(f"/events/{jazz}/going")
     card = card_html(client.get("/newsletter").text, jazz)
-    assert 'aria-pressed="true">Save for later</button>' in card and "aria-label" not in card
+    assert 'aria-pressed="true"><span aria-hidden="true">♥</span> Like</button>' in card
+    assert 'aria-pressed="true"><span aria-hidden="true">✓</span> Going</button>' in card
+    assert "aria-label" not in card
 
 
 def test_the_page_has_a_place_to_announce_what_happened(conn, sites):
@@ -84,7 +88,7 @@ def test_jump_menu_counts_each_part(conn, sites):
     html = client.get("/newsletter").text
     nav = html[html.index('aria-label="On this page"'):]
     nav = nav[:nav.index("</nav>")]
-    assert 'href="#picks">Picks (2)' in nav and 'href="#saved">Saved (1)' in nav and 'href="#rate">To rate (0)' in nav
+    assert 'href="#picks">Picks (2)' in nav and 'href="#saved">Liked (1)' in nav and 'href="#rate">To rate (0)' in nav
 
 
 # 8. Picks are grouped by when they happen.

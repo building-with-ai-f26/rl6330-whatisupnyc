@@ -32,7 +32,7 @@ def _carried(conn: db.Database, reader: Subscriber, now: datetime) -> list[Pick]
 def _pinned(conn: db.Database, reader: Subscriber, events: list[ScoredEvent]) -> list[Pick]:
     """The reader's saved events the site still recommends, for the top of their first list: at sign-up
     these are the events they tapped on the start page."""
-    saved = db.saved_for_later_ids(conn, reader.id)
+    saved = db.marked_ids(conn, reader.id, reader.list_id, "liked")
     if not saved:
         return []
     by_id = {event.id: event for event in events}
@@ -53,8 +53,9 @@ def saved_picks(conn: db.Database, latest: SavedIssue) -> list[Pick]:
 
 
 def taste_for(conn: db.Database, reader: Subscriber, more_like_ids: list[int] | None = None) -> Taste:
-    """The reader's saved and rated events, and any they asked for more like, by name."""
-    saved = db.saved_for_later_ids(conn, reader.id)
+    """This list's Liked and Going events, the reader's rated events, and any they asked for more like, by name."""
+    liked, going = db.dashboard_data(conn, reader.id, reader.list_id)[:2]
+    saved = list(dict.fromkeys(liked + going))
     rated = db.ratings(conn, reader.id)
     more = list(more_like_ids or [])
     events = db.events_by_ids(conn, saved + list(rated) + more)

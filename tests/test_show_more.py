@@ -133,7 +133,9 @@ def test_picks_never_revealed_are_not_offered_for_rating(conn, sites):
     ids = {e.event.name: e.id for e in db.eligible_events(conn, ai_now(client))}
     history = db.history_event_ids(conn, ana_id(client))
     assert history == {ids[n] for n in shown}
-    assert db.dashboard_data(conn, ana_id(client))[2] == {ids[n] for n in shown}
+    # Only shown picks can be marked Going, so only they can ever be rated.
+    assert db.set_mark(conn, ana_id(client), None, ids[shown[0]], "going", True, ai_now(client))
+    assert not db.set_mark(conn, ana_id(client), None, ids[extra[0]], "going", True, ai_now(client))
 
 
 def test_more_like_these_on_yesterdays_list_starts_fresh(conn, sites):
@@ -171,7 +173,8 @@ def test_the_same_show_on_another_night_is_not_added(conn, sites):
     client.post("/newsletter/more", data={"event_ids": [hamlet]})
     html = client.get("/newsletter").text
     # One pick card for Hamlet (each card also carries its name in its hidden saved card).
-    assert html.count('data-name="Hamlet"><button class="plain toggle"') == 1
+    import re
+    assert len(re.findall(r'data-toggle="like" data-id="\d+" data-name="Hamlet"><button', html)) == 1
 
 
 def test_show_more_during_a_slow_more_like_these_stays_shown(conn, sites):

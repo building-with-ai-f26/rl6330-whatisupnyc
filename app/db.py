@@ -22,7 +22,7 @@ NY = ZoneInfo("America/New_York")
 # The schema lives in supabase/migrations/. Every table in it, so tests can empty them.
 TABLES = (
     "events", "dropped_events", "profiles", "sent_events", "newsletter_issues", "saved_for_later",
-    "event_ratings", "pastes", "ai_requests", "waiting_pastes", "intake_events", "reader_lists",
+    "event_ratings", "pastes", "ai_requests", "waiting_pastes", "intake_events", "reader_lists", "list_marks",
 )
 # How long a brand-new reader can see their list before confirming their email.
 FIRST_LOOK = timedelta(hours=24)
@@ -618,21 +618,105 @@ def ratings(conn: Database, user_id: str) -> dict[int, int]:
     return {row["event_id"]: row["rating"] for row in rows}
 
 
-def dashboard_data(conn: Database, user_id: str) -> tuple[list[int], dict[int, int], set[int]]:
-    """The reader's saved events (newest first), ratings and list history, in one lookup."""
+# What a reader can mark on a list, and the column that records when.
+MARKS = {"liked": "liked_at", "going": "going_at", "skipped": "skipped_at"}
+# Shown picks on any of the reader's lists (Show-more picks were never shown).
+_ON_READERS_LISTS = (
+    "EXISTS (SELECT 1 FROM newsletter_issues i, jsonb_array_elements(i.picks) AS pick"
+    " WHERE i.user_id = %(u)s AND (pick ->> 'event_id')::bigint = e.id"
+    " AND NOT coalesce((pick ->> 'extra')::boolean, false))"
+)
+_OVER = "coalesce(e.ends_at, e.start) <= %(n)s"
+
+
+def set_mark(conn: Database, user_id: str, list_id: int | None, event_id: int, mark: str, on: bool,
+             now: datetime) -> bool:
+    """Marks or unmarks an event on one of the reader's lists (None: their first), checked and written in
+    one statement. Only events shown on their lists; Going only before it happens; Didn't go only after,
+    and only if Going. Didn't go clears Going, and Going clears Didn't go. False when nothing was written."""
+    column = MARKS[mark]
+    values = {"u": user_id, "l": list_id, "e": event_id, "n": now}
+    with conn.connection() as c:
+        if not on:
+            c.execute(f"UPDATE list_marks SET {column} = NULL WHERE user_id = %(u)s AND event_id = %(e)s"
+                      " AND list_id = " + _EXACT_LIST, values)
+            return True
+        when = {"liked": "TRUE", "going": f"NOT {_OVER}",
+                "skipped": f"{_OVER} AND EXISTS (SELECT 1 FROM list_marks m WHERE m.list_id = l.id"
+                           " AND m.event_id = e.id AND m.going_at IS NOT NULL)"}[mark]
+        also = {"going": ", skipped_at = NULL", "skipped": ", going_at = NULL"}.get(mark, "")
+        # Didn't go also takes back the reader's rating of it: they didn't go, so it guides nothing.
+        unrate = ("WITH unrated AS (DELETE FROM event_ratings WHERE user_id = %(u)s AND event_id = %(e)s"
+                  f" AND EXISTS (SELECT 1 FROM list_marks m JOIN events e ON e.id = m.event_id"
+                  f" WHERE m.user_id = %(u)s AND m.event_id = %(e)s AND m.list_id = {_EXACT_LIST}"
+                  f" AND m.going_at IS NOT NULL AND {_OVER})) ") if mark == "skipped" else ""
+        written = c.execute(
+            unrate + f"INSERT INTO list_marks (list_id, user_id, event_id, {column})"
+            f" SELECT l.id, %(u)s, e.id, %(n)s FROM reader_lists l, events e"
+            f" WHERE l.id = {_EXACT_LIST} AND e.id = %(e)s AND {_ON_READERS_LISTS} AND {when}"
+            f" ON CONFLICT (list_id, event_id) DO UPDATE SET {column} = excluded.{column}{also}",
+            values,
+        ).rowcount
+    return written > 0
+
+
+def rate_went(conn: Database, user_id: str, list_id: int | None, event_id: int, rating: int, now: datetime) -> bool:
+    """Rates an event the reader said they were going to on this list, once it has happened, in one
+    statement. False when it isn't Going there or hasn't happened."""
+    with conn.connection() as c:
+        written = c.execute(
+            "INSERT INTO event_ratings (user_id, event_id, rating, rated_at)"
+            " SELECT %(u)s, e.id, %(r)s, %(n)s FROM list_marks m JOIN events e ON e.id = m.event_id"
+            f" WHERE m.user_id = %(u)s AND m.event_id = %(e)s AND m.list_id = {_EXACT_LIST}"
+            f" AND m.going_at IS NOT NULL AND {_OVER}"
+            " ON CONFLICT (user_id, event_id) DO UPDATE SET rating = excluded.rating, rated_at = excluded.rated_at",
+            {"u": user_id, "l": list_id, "e": event_id, "r": rating, "n": now},
+        ).rowcount
+    return written > 0
+
+
+def like_all(conn: Database, user_id: str, list_id: int | None, event_ids: list[int], now: datetime) -> None:
+    """The events a new reader tapped on the start page, as Likes on one of their lists (None: their first),
+    in one round trip. The route checked each is an event the site still recommends."""
+    if not event_ids:
+        return
+    with conn.connection() as c:
+        c.execute(
+            "INSERT INTO list_marks (list_id, user_id, event_id, liked_at)"
+            f" SELECT {_EXACT_LIST}, %(u)s, e, %(n)s FROM unnest(%(ids)s::bigint[]) AS e"
+            " ON CONFLICT (list_id, event_id) DO UPDATE SET liked_at = excluded.liked_at",
+            {"u": user_id, "l": list_id, "ids": list(event_ids), "n": now},
+        )
+
+
+def marked_ids(conn: Database, user_id: str, list_id: int | None, mark: str) -> list[int]:
+    """The events marked on one of the reader's lists (None: their first), most recently marked first."""
+    column = MARKS[mark]
+    with as_reader(conn, user_id) as c:
+        rows = c.execute(
+            f"SELECT event_id FROM list_marks WHERE user_id = %(u)s AND {column} IS NOT NULL"
+            f" AND list_id = {_EXACT_LIST} ORDER BY {column} DESC, event_id",
+            {"u": user_id, "l": list_id},
+        ).fetchall()
+    return [row["event_id"] for row in rows]
+
+
+def dashboard_data(conn: Database, user_id: str, list_id: int | None = None
+                   ) -> tuple[list[int], list[int], dict[int, int]]:
+    """One list's Liked and Going events (newest first) and the reader's ratings, in one lookup.
+    list_id None is the reader's first list."""
     with as_reader(conn, user_id) as c:
         # One statement, so one round trip.
         row = c.execute(
-            "SELECT"
-            " (SELECT coalesce(json_agg(event_id ORDER BY saved_at DESC, event_id), '[]')"
-            "  FROM saved_for_later WHERE user_id = %(u)s) AS saved,"
-            " (SELECT coalesce(json_object_agg(event_id, rating), '{}') FROM event_ratings WHERE user_id = %(u)s) AS rated,"
-            " (SELECT coalesce(json_agg(DISTINCT (pick ->> 'event_id')::bigint), '[]')"
-            "  FROM newsletter_issues, jsonb_array_elements(picks) AS pick WHERE user_id = %(u)s"
-            "  AND NOT coalesce((pick ->> 'extra')::boolean, false)) AS history",
-            {"u": user_id},
+            "WITH m AS (SELECT * FROM list_marks WHERE user_id = %(u)s AND list_id = " + _EXACT_LIST + ") SELECT"
+            " (SELECT coalesce(json_agg(event_id ORDER BY liked_at DESC, event_id), '[]')"
+            "  FROM m WHERE liked_at IS NOT NULL) AS liked,"
+            " (SELECT coalesce(json_agg(event_id ORDER BY going_at DESC, event_id), '[]')"
+            "  FROM m WHERE going_at IS NOT NULL) AS going,"
+            " (SELECT coalesce(json_object_agg(event_id, rating), '{}') FROM event_ratings WHERE user_id = %(u)s) AS rated",
+            {"u": user_id, "l": list_id},
         ).fetchone()
-    return row["saved"], {int(k): v for k, v in row["rated"].items()}, set(row["history"])
+    return row["liked"], row["going"], {int(k): v for k, v in row["rated"].items()}
 
 
 def events_by_ids(conn: Database, ids: list[int]) -> dict[int, ScoredEvent]:
