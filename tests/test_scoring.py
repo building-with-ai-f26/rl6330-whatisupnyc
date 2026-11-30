@@ -195,3 +195,63 @@ def test_famous_name_must_be_in_the_event_name():
     assert library.named_in(make_event(name="Author Talk at the New York Public Library"))
     assert not library.named_in(make_event(name="Chair Yoga", venue="NYPL - Eastchester Library"))
     assert not library.named_in(make_event(name="NYPL Chair Yoga"))
+
+
+# Real events from the Build 4 frozen set (tests/eval/events.json). The first two scored 60
+# from 40 brand points they shouldn't get; the rest are genuine and keep them.
+def shipped_brand(event):
+    entry = load_reputable().match(event)
+    return entry is not None and brand_confirmed(event, entry, [])
+
+
+def test_campus_club_outing_to_a_famous_museum_gets_no_brand_points():
+    event = make_event(
+        name="Afternoon at the MET",
+        venue="The Metropolitan Museum of Art",
+        organizer="Hellenic Heritage Association - All-University",
+        url="https://engage.nyu.edu/event/12998270",
+        source="nyu_engage",
+        source_type="api",
+    )
+    assert not shipped_brand(event)
+
+
+def test_city_feed_talk_about_a_famous_venue_gets_no_brand_points():
+    event = make_event(
+        name="Saving Radio City Music Hall: An Author Talk with Rosemary Novellino-Mearns",
+        venue="Fort Totten Park",
+        organizer="NYC Parks",
+        url="https://www.nycgovparks.org/events/2026/12/05/saving-radio-city",
+        source="nyc_parks",
+        source_type="api",
+    )
+    assert not shipped_brand(event)
+
+
+def test_feed_events_at_famous_venues_still_get_brand_points():
+    knicks = make_event(
+        name="New York Knicks vs. Atlanta Hawks",
+        venue="Madison Square Garden",
+        organizer="NBA REGULAR SEASON",
+        url="https://www.ticketmaster.com/event/1",
+        source="ticketmaster",
+        source_type="api",
+    )
+    spectacular = make_event(
+        name="Radio City Christmas Spectacular",
+        venue="Radio City Music Hall",
+        url="https://www.nyc.gov/events/1",
+        source="nyc_calendar",
+        source_type="api",
+    )
+    met = make_event(
+        name="Gallery Talk",
+        venue="The Metropolitan Museum of Art",
+        url="https://www.metmuseum.org/events/1",
+    )
+    benefit = make_event(
+        name="Lincoln Center 2026 Family Benefit",
+        venue="David Geffen Hall",
+        url="https://www.lincolncenter.org/event/1",
+    )
+    assert all(shipped_brand(e) for e in (knicks, spectacular, met, benefit))
