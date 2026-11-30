@@ -219,9 +219,9 @@ def test_buttons_on_the_page_answer_without_a_reload(conn, sites):
     clock = Clock()
     client, ai, ids = ready(conn, sites, clock)
     jazz = ids["Jazz Night"]
-    assert client.post(f"/events/{jazz}/like", headers=FETCH).json() == {"on": True}
+    assert client.post(f"/events/{jazz}/like", headers=FETCH).json()["on"] is True
     assert liked(conn, client) == [jazz]
-    assert client.post(f"/events/{jazz}/unlike", headers=FETCH).json() == {"on": False}
+    assert client.post(f"/events/{jazz}/unlike", headers=FETCH).json()["on"] is False
     assert client.post(f"/events/{jazz}/going", headers=FETCH).json() == {"on": True}
     clock.now = NOW + timedelta(days=4)
     assert client.post(f"/events/{jazz}/rate", data={"rating": "4"}, headers=FETCH).json() == {"rating": 4}

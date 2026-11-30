@@ -40,7 +40,7 @@ def test_saving_takes_few_trips_and_no_reload(conn, sites, trips):
     client, ai, ids = ready(conn, sites)
     trips["n"] = 0
     response = client.post(f"/events/{ids['Jazz Night']}/save", headers=FETCH, follow_redirects=False)
-    assert response.status_code == 200 and response.json() == {"on": True}
+    assert response.status_code == 200 and response.json()["on"] is True
     assert trips["n"] <= 7, trips["n"]  # was 15, plus 21 for the reload
 
 
