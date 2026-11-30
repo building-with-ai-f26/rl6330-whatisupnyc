@@ -16,7 +16,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import auth, db, intake, saved_lists
+from app import auth, db, intake, saved_lists, strip as strip_module
 from app import emailer
 from app.ai import AIClient, AIUnavailable, client_from_env
 from app.limits import LIMITS, RateLimiter, client_ip
@@ -203,6 +203,17 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         )
         return HTMLResponse(html, status_code=status_code)
 
+    def tapped_events(event_ids: list[str]) -> list[int]:
+        """The strip events a visitor tapped: at most as many as the strip shows, each one the site still recommends.
+        Anything else is left out without a word."""
+        ids = list(dict.fromkeys(int(text) for text in event_ids if text.isdigit() and len(text) < 19))
+        ids = ids[:strip_module.MAX_CARDS]
+        if not ids:
+            return []
+        d = get_deps()
+        now, found = d.clock(), db.events_by_ids(d.conn, ids)
+        return [i for i in ids if i in found and found[i].score.eligible and not found[i].event.is_over(now)]
+
     def chosen_list(request: Request) -> int | None:
         """The list the reader is on (?list=ID). A list that isn't theirs falls back to their first one."""
         text = request.query_params.get("list", "")
@@ -262,11 +273,14 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         interests: str = Form(""),
         days: list[str] = Form([]),
         send_hour: str = Form(""),
+        event_ids: list[str] = Form([]),
     ):
         chosen = [day for day in days if day in DAYS]
         hour = send_hour_from(send_hour)
         typed = {"interests": interests, "name": name, "email": email, "days": chosen, "send_hour": hour}
-        if not name.strip() or not email.strip() or not interests.strip() or not chosen or not password:
+        tapped = tapped_events(event_ids)
+        # Step 1 is answered by typed interests, events tapped in the strip, or both.
+        if not name.strip() or not email.strip() or not (interests.strip() or tapped) or not chosen or not password:
             missing = "Please fill in a name, an email, a password, what kind of event, and at least one day."
             return start_page(request, missing, 400, form=typed)
         if len(password) < MIN_PASSWORD:
@@ -291,6 +305,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         if not token:
             # The email already has an account. Say the same thing either way, and change nothing.
             return notice("Check your email", CHECK_EMAIL, [("/signin", "Sign in"), ("/forgot", "Reset my password")])
+        # Saved for later: the first list puts them on top, and every list uses them as taste.
+        db.save_all_for_later(d.conn, user.id, tapped, d.clock())
         response = RedirectResponse("/newsletter", status_code=303)
         response.set_cookie(FIRST_LOOK_COOKIE, token, max_age=int(db.FIRST_LOOK.total_seconds()), **COOKIE_FLAGS)
         return response
