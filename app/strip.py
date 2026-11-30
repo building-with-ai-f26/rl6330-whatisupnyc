@@ -3,6 +3,7 @@
 Up to 20 checked events, no NYU campus listings, one night per show: big events with a picture (highest
 points first, at most 2 per category), with pop-ups spread through them, then Muse's holiday events and
 markets, then more big events. Readers never see the points."""
+import logging
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -11,6 +12,8 @@ from datetime import datetime, timedelta
 from app import db
 from app.models import ScoredEvent
 from app.pictures import is_copy
+
+log = logging.getLogger(__name__)
 
 MAX_CARDS = 20
 MAX_BIG = 14
@@ -26,6 +29,7 @@ MUSE_KINDS = re.compile(r"holiday|market", re.IGNORECASE)
 SAMPLE_SALE = re.compile(r"sample sale", re.IGNORECASE)
 # The production server is far from the database, so the start page reads the strip at most this often.
 KEEP_FOR = timedelta(minutes=10)
+RETRY_AFTER = timedelta(minutes=1)
 
 
 def _text(item: ScoredEvent) -> str:
@@ -107,6 +111,12 @@ class Strip:
 
     def events(self, conn, now: datetime) -> list[ScoredEvent]:
         if self._made_at is None or now - self._made_at >= KEEP_FOR or now < self._made_at:
-            self._cards = choose(self._load(conn, now))
-            self._made_at = now
+            try:
+                self._cards = choose(self._load(conn, now))
+                self._made_at = now
+            except Exception:
+                # The start page must never fail because of the strip: keep the last one (or none) and
+                # try the database again in a minute.
+                log.exception("Couldn't load the start page's strip")
+                self._made_at = now - KEEP_FOR + RETRY_AFTER
         return [item for item in self._cards if not item.event.is_over(now)]

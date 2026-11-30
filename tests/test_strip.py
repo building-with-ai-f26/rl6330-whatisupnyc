@@ -110,3 +110,20 @@ def test_a_kept_strip_drops_events_that_are_over():
     cache = strip.Strip(lambda conn, now: [scored("Soon", 90, start=NOW + timedelta(minutes=5))])
     assert names(cache.events("conn", NOW)) == ["Soon"]
     assert cache.events("conn", NOW + timedelta(minutes=6)) == []
+
+
+def test_a_database_error_keeps_the_last_strip_and_never_breaks_the_start_page():
+    answers = [[scored("Knicks", 90)], RuntimeError("database down"), RuntimeError("database down")]
+
+    def load(conn, now):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    cache = strip.Strip(load)
+    assert names(cache.events(None, NOW)) == ["Knicks"]
+    # Ten minutes later the reload fails: the last strip stays up.
+    assert names(cache.events(None, NOW + timedelta(minutes=11))) == ["Knicks"]
+    # A fresh server whose first load fails shows no strip rather than an error page.
+    assert strip.Strip(lambda conn, now: (_ for _ in ()).throw(RuntimeError("down"))).events(None, NOW) == []

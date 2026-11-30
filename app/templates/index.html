@@ -44,6 +44,7 @@
     .plate::placeholder { color: var(--steel); }
     textarea.plate { min-height: 3.8em; resize: vertical; }
     .stepping-sign textarea.plate { min-height: 0; height: 2.8em; padding: 12px 16px; }
+    @media (max-width: 600px) { .stepping-sign textarea.plate { height: 3.9em; } }
     .plate[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--taxi); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
