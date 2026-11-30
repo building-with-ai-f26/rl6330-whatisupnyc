@@ -670,16 +670,17 @@ def rate_went(conn: Database, user_id: str, list_id: int | None, event_id: int, 
     return written > 0
 
 
-def like_all(conn: Database, user_id: str, list_id: int, event_ids: list[int], now: datetime) -> None:
-    """The events a new reader tapped on the start page, as Likes on their first list, in one round trip.
-    The route checked each is an event the site still recommends."""
+def like_all(conn: Database, user_id: str, list_id: int | None, event_ids: list[int], now: datetime) -> None:
+    """The events a new reader tapped on the start page, as Likes on one of their lists (None: their first),
+    in one round trip. The route checked each is an event the site still recommends."""
     if not event_ids:
         return
     with conn.connection() as c:
-        c.cursor().executemany(
-            "INSERT INTO list_marks (list_id, user_id, event_id, liked_at) VALUES (%s, %s, %s, %s)"
+        c.execute(
+            "INSERT INTO list_marks (list_id, user_id, event_id, liked_at)"
+            f" SELECT {_EXACT_LIST}, %(u)s, e, %(n)s FROM unnest(%(ids)s::bigint[]) AS e"
             " ON CONFLICT (list_id, event_id) DO UPDATE SET liked_at = excluded.liked_at",
-            [(list_id, user_id, event_id, now) for event_id in event_ids],
+            {"u": user_id, "l": list_id, "ids": list(event_ids), "n": now},
         )
 
 
@@ -695,21 +696,22 @@ def marked_ids(conn: Database, user_id: str, list_id: int | None, mark: str) -> 
     return [row["event_id"] for row in rows]
 
 
-def dashboard_data(conn: Database, user_id: str) -> tuple[list[int], dict[int, int], set[int]]:
-    """The reader's saved events (newest first), ratings and list history, in one lookup."""
+def dashboard_data(conn: Database, user_id: str, list_id: int | None = None
+                   ) -> tuple[list[int], list[int], dict[int, int]]:
+    """One list's Liked and Going events (newest first) and the reader's ratings, in one lookup.
+    list_id None is the reader's first list."""
     with as_reader(conn, user_id) as c:
         # One statement, so one round trip.
         row = c.execute(
-            "SELECT"
-            " (SELECT coalesce(json_agg(event_id ORDER BY saved_at DESC, event_id), '[]')"
-            "  FROM saved_for_later WHERE user_id = %(u)s) AS saved,"
-            " (SELECT coalesce(json_object_agg(event_id, rating), '{}') FROM event_ratings WHERE user_id = %(u)s) AS rated,"
-            " (SELECT coalesce(json_agg(DISTINCT (pick ->> 'event_id')::bigint), '[]')"
-            "  FROM newsletter_issues, jsonb_array_elements(picks) AS pick WHERE user_id = %(u)s"
-            "  AND NOT coalesce((pick ->> 'extra')::boolean, false)) AS history",
-            {"u": user_id},
+            "WITH m AS (SELECT * FROM list_marks WHERE user_id = %(u)s AND list_id = " + _EXACT_LIST + ") SELECT"
+            " (SELECT coalesce(json_agg(event_id ORDER BY liked_at DESC, event_id), '[]')"
+            "  FROM m WHERE liked_at IS NOT NULL) AS liked,"
+            " (SELECT coalesce(json_agg(event_id ORDER BY going_at DESC, event_id), '[]')"
+            "  FROM m WHERE going_at IS NOT NULL) AS going,"
+            " (SELECT coalesce(json_object_agg(event_id, rating), '{}') FROM event_ratings WHERE user_id = %(u)s) AS rated",
+            {"u": user_id, "l": list_id},
         ).fetchone()
-    return row["saved"], {int(k): v for k, v in row["rated"].items()}, set(row["history"])
+    return row["liked"], row["going"], {int(k): v for k, v in row["rated"].items()}
 
 
 def events_by_ids(conn: Database, ids: list[int]) -> dict[int, ScoredEvent]:

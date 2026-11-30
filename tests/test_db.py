@@ -339,10 +339,10 @@ def test_reader_can_still_remove_their_own_saves_and_ratings(conn):
 def test_dashboard_data_in_one_lookup(conn):
     a = reader(conn)
     one, two = listed(conn, a, "One", "Two")
-    db.save_for_later(conn, a, two, NOW)
+    db.set_mark(conn, a, None, two, "liked", True, NOW)
+    db.set_mark(conn, a, None, one, "going", True, NOW)
     db.rate_event(conn, a, one, 4, NOW)
-    saved, rated, history = db.dashboard_data(conn, a)
-    assert (saved, rated, history) == ([two], {one: 4}, {one, two})
+    assert db.dashboard_data(conn, a) == ([two], [one], {one: 4})
 
 
 # Likes, Going and Didn't go, per list (list_marks). Events from make_event start Nov 7, after NOW.

@@ -20,7 +20,7 @@ def test_tapped_events_are_saved_for_the_new_reader(conn, sites):
     knicks, jazz = add(conn, "Knicks Game"), add(conn, "Jazz Night")
     client = client_for(conn, sites)
     assert sign_up_ana(client, event_ids=[str(knicks), str(jazz)]).status_code == 303
-    assert sorted(db.saved_for_later_ids(conn, ana_id(client))) == sorted([knicks, jazz])
+    assert sorted(db.marked_ids(conn, ana_id(client), None, "liked")) == sorted([knicks, jazz])
 
 
 def test_only_events_the_site_still_recommends_are_saved(conn, sites):
@@ -30,21 +30,21 @@ def test_only_events_the_site_still_recommends_are_saved(conn, sites):
     client = client_for(conn, sites)
     response = sign_up_ana(client, event_ids=[str(good), str(good), str(dropped), str(over), "999999", "x"])
     assert response.status_code == 303
-    assert db.saved_for_later_ids(conn, ana_id(client)) == [good]
+    assert db.marked_ids(conn, ana_id(client), None, "liked") == [good]
 
 
 def test_at_most_twenty_tapped_events_are_kept(conn, sites):
     ids = [add(conn, f"Event {n}", days=3 + n) for n in range(25)]
     client = client_for(conn, sites)
     sign_up_ana(client, event_ids=[str(i) for i in ids])
-    assert len(db.saved_for_later_ids(conn, ana_id(client))) == 20
+    assert len(db.marked_ids(conn, ana_id(client), None, "liked")) == 20
 
 
 def test_tapped_events_alone_are_enough_for_step_one(conn, sites):
     knicks = add(conn, "Knicks Game")
     client = client_for(conn, sites)
     assert sign_up_ana(client, interests="  ", event_ids=[str(knicks)]).status_code == 303
-    assert db.saved_for_later_ids(conn, ana_id(client)) == [knicks]
+    assert db.marked_ids(conn, ana_id(client), None, "liked") == [knicks]
 
 
 def test_no_interests_and_only_bogus_taps_is_refused(conn, sites):
@@ -58,7 +58,7 @@ def test_an_email_that_already_has_an_account_saves_nothing(conn, sites):
     sign_up_ana(client)
     client.cookies.clear()
     sign_up_ana(client, event_ids=[str(knicks)])
-    assert db.saved_for_later_ids(conn, ana_id(client)) == []
+    assert db.marked_ids(conn, ana_id(client), None, "liked") == []
 
 
 def test_the_first_list_starts_with_the_tapped_events(conn, sites):
@@ -75,7 +75,7 @@ def test_the_first_list_starts_with_the_tapped_events(conn, sites):
     assert [p.event_id for p in picks].count(knicks) == 1
     assert {p.event_id for p in picks[1:]} == set(others)
     # The AI also sees it as taste.
-    assert 'Reader saved these for later (suggest similar): ["Knicks Game"]' in ai.prompts[0]
+    assert 'Reader liked or plans to go to these (suggest similar): ["Knicks Game"]' in ai.prompts[0]
 
 
 def test_later_lists_do_not_pin_saved_events(conn, sites):
@@ -87,7 +87,7 @@ def test_later_lists_do_not_pin_saved_events(conn, sites):
     signed_in_ana(client)
     open_list(client)
     saved = add(conn, "Knicks Game", points=35, days=5)
-    db.save_for_later(conn, ana_id(client), saved, NOW)
+    db.like_all(conn, ana_id(client), db.reader_lists(conn, ana_id(client))[0][0], [saved], NOW)
     clock.now += timedelta(days=1)
     open_list(client)
     picks = db.latest_issue(conn, ana_id(client)).picks

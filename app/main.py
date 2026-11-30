@@ -310,8 +310,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         if not token:
             # The email already has an account. Say the same thing either way, and change nothing.
             return notice("Check your email", CHECK_EMAIL, [("/signin", "Sign in"), ("/forgot", "Reset my password")])
-        # Saved for later: the first list puts them on top, and every list uses them as taste.
-        db.save_all_for_later(d.conn, user.id, tapped, d.clock())
+        # Likes on their first list: its first list puts them on top, and its later lists use them as taste.
+        db.like_all(d.conn, user.id, None, tapped, d.clock())
         response = RedirectResponse("/newsletter", status_code=303)
         response.set_cookie(FIRST_LOOK_COOKIE, token, max_age=int(db.FIRST_LOOK.total_seconds()), **COOKIE_FLAGS)
         return response
@@ -411,11 +411,12 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         """The website version of the list: today's picks, saved events, and events to rate."""
         d = get_deps()
         now, user_id = d.clock(), reader.profile.id
-        saved_ids, rated, history = db.dashboard_data(d.conn, user_id)
-        events = db.events_by_ids(d.conn, list(set(saved_ids) | history))
-        saved = [card(events[i], now=now) for i in saved_ids
+        liked_ids, going_ids, rated = db.dashboard_data(d.conn, user_id, reader.profile.list_id)
+        events = db.events_by_ids(d.conn, list(set(liked_ids) | set(going_ids)))
+        saved = [card(events[i], now=now) for i in liked_ids
                  if i in events and events[i].score.eligible and not events[i].event.is_over(now)]
-        went = sorted((events[i] for i in history if i in events and events[i].event.is_over(now)),
+        # Only events the reader said they were going to on this list, once they've happened.
+        went = sorted((events[i] for i in going_ids if i in events and events[i].event.is_over(now)),
                       key=lambda e: e.event.start, reverse=True)[:12]
         base = str(request.base_url).rstrip("/")
         groups = [(title, [{**card(p.event, p.reason, now), "extra": p.extra} for p in group])
@@ -431,7 +432,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             extra_count=sum(1 for _, cards in groups for c in cards if c["extra"]),
             saved=saved,
             to_rate=[card(e, now=now) for e in went],
-            saved_ids=set(saved_ids),
+            saved_ids=set(liked_ids),
+            going_ids=set(going_ids),
             ratings=rated,
             share_base=base,
             list_query=list_query(reader),

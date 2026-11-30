@@ -251,3 +251,37 @@ def test_saving_an_event_deleted_since_says_not_found(conn, sites):
     with conn.connection() as c:
         c.execute("delete from events where id = %s", (gone,))
     assert client.post(f"/events/{gone}/save", headers=FETCH).status_code == 404
+
+
+def rate_section(html):
+    return html[html.index('id="rate"'):]
+
+
+def test_rate_section_shows_only_going_events_that_happened(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    jazz, comedy = ids["Jazz Night"], ids["Comedy Cellar"]
+    client.post(f"/events/{jazz}/going")
+    clock.now = NOW + timedelta(days=4)  # both happened; only Jazz was Going
+    html = open_list(client).text
+    assert f'id="rate-{jazz}"' in rate_section(html) and f'id="rate-{comedy}"' not in rate_section(html)
+    client.post(f"/events/{jazz}/rate", data={"rating": "5"})
+    html = client.get("/newsletter").text  # a rated event stays, with its rating, so it can be changed
+    assert f'id="rate-{jazz}"' in rate_section(html)
+    assert 'aria-label="Rate 5 out of 5" aria-pressed="true"' in html
+    client.post(f"/events/{jazz}/didntgo")
+    assert f'id="rate-{jazz}"' not in rate_section(client.get("/newsletter").text)
+
+
+def test_a_new_list_starts_with_nothing_liked_or_to_rate(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/like")
+    client.post(f"/events/{jazz}/going")
+    client.post("/lists/new", data={"title": "Sport", "interests": "games", "days": ["Monday"], "send_hour": "9"})
+    first, sport = lists_of(conn, client)
+    clock.now = NOW + timedelta(days=4)
+    html = open_list(client, f"/newsletter?list={sport}").text
+    assert 'id="rate"' in html and f'id="saved-{jazz}"' not in html and f'id="rate-{jazz}"' not in html
+    assert f'id="rate-{jazz}"' in rate_section(open_list(client).text)

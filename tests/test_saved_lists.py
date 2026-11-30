@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from app import db
+from app import db, saved_lists
 from app.ai import AIUnavailable
 from app.limits import LIMITS
 from app.main import AI_BUSY
@@ -176,20 +176,47 @@ def test_yesterdays_list_shown_when_busy_keeps_its_own_date(conn, sites):
     assert "Monday, November 2" in html and "Tuesday, November 3" not in html
 
 
-def test_saved_and_rated_events_shape_the_next_list(conn, sites):
+def test_liked_going_and_rated_events_shape_the_next_list(conn, sites):
     clock = Clock()
     client, ai = setup(conn, sites, clock)
     signed_in_ana(client)
     open_list(client)
     jazz, comedy = [e.id for e in db.eligible_events(conn, NOW) if e.event.name in ("Jazz Night", "Comedy Cellar")]
-    db.save_for_later(conn, ana_id(client), jazz, NOW)
+    client.post(f"/events/{jazz}/like")
+    client.post(f"/events/{comedy}/going")
     db.rate_event(conn, ana_id(client), comedy, 5, NOW)
     clock.now += timedelta(days=1)
     open_list(client)
     assert ai.calls == 2
-    assert 'Reader saved these for later (suggest similar): ["Jazz Night"]' in ai.prompts[1]
+    assert 'Reader liked or plans to go to these (suggest similar): ["Jazz Night", "Comedy Cellar"]' in ai.prompts[1]
     assert 'Reader loved (4-5 stars): ["Comedy Cellar"]' in ai.prompts[1]
-    assert "Reader saved" not in ai.prompts[0]
+    assert "Reader liked" not in ai.prompts[0]
+
+
+def test_each_list_has_its_own_taste(conn, sites):
+    client, ai = setup(conn, sites)
+    signed_in_ana(client)
+    open_list(client)
+    jazz = next(e.id for e in db.eligible_events(conn, NOW) if e.event.name == "Jazz Night")
+    client.post(f"/events/{jazz}/like")
+    client.post("/lists/new", data={"title": "Sport", "interests": "games", "days": ["Monday"], "send_hour": "9"})
+    first, sport = [i for i, _ in db.reader_lists(conn, ana_id(client))]
+    assert saved_lists.taste_for(conn, db.get_profile(conn, ana_id(client), sport)).saved == []
+    assert saved_lists.taste_for(conn, db.get_profile(conn, ana_id(client), first)).saved == ["Jazz Night"]
+
+
+def test_didnt_go_stops_guiding_picks(conn, sites):
+    clock = Clock()
+    client, ai = setup(conn, sites, clock)
+    signed_in_ana(client)
+    open_list(client)
+    jazz = next(e.id for e in db.eligible_events(conn, NOW) if e.event.name == "Jazz Night")
+    client.post(f"/events/{jazz}/going")
+    clock.now += timedelta(days=30)
+    client.post(f"/events/{jazz}/didntgo")
+    with conn.connection() as c:  # still recommended, so only Didn't go keeps it out
+        c.execute("update events set start = %s where id = %s", (clock.now + timedelta(days=1), jazz))
+    assert saved_lists.taste_for(conn, db.get_profile(conn, ana_id(client))).saved == []
 
 
 def test_more_like_these_makes_a_new_list_from_the_chosen_events(conn, sites):

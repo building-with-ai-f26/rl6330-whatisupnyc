@@ -133,7 +133,9 @@ def test_picks_never_revealed_are_not_offered_for_rating(conn, sites):
     ids = {e.event.name: e.id for e in db.eligible_events(conn, ai_now(client))}
     history = db.history_event_ids(conn, ana_id(client))
     assert history == {ids[n] for n in shown}
-    assert db.dashboard_data(conn, ana_id(client))[2] == {ids[n] for n in shown}
+    # Only shown picks can be marked Going, so only they can ever be rated.
+    assert db.set_mark(conn, ana_id(client), None, ids[shown[0]], "going", True, ai_now(client))
+    assert not db.set_mark(conn, ana_id(client), None, ids[extra[0]], "going", True, ai_now(client))
 
 
 def test_more_like_these_on_yesterdays_list_starts_fresh(conn, sites):

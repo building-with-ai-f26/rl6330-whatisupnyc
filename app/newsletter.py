@@ -67,7 +67,7 @@ def _taste_lines(taste: Taste | None) -> str:
     if taste is None:
         return ""
     parts = [
-        ("Reader saved these for later (suggest similar)", taste.saved),
+        ("Reader liked or plans to go to these (suggest similar)", taste.saved),
         ("Reader loved (4-5 stars)", taste.liked),
         ("Reader didn't enjoy (1-2 stars; avoid similar)", taste.disliked),
         ("Reader asked for more like", taste.more_like),
