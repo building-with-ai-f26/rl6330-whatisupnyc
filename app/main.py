@@ -470,17 +470,22 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             text = NOT_GOING_YET if mark == "going" else NOT_WENT
             return finish(notice("Can't mark that", text, [(f"/newsletter{list_query(reader)}", "Back to my list")], 400), reader)
         if from_page_script(request):
-            return finish(JSONResponse({"on": on}), reader)
+            # "saved" is for list pages opened before Like, whose script reads it.
+            return finish(JSONResponse({"on": on, "saved": on} if mark == "liked" else {"on": on}), reader)
         anchor = f"#rate-{event_id}" if mark == "skipped" else f"#event-{event_id}"
         return finish(RedirectResponse(f"/newsletter{list_query(reader)}{anchor}", status_code=303), reader)
+
+    def mark_route(mark: str, on: bool):
+        # mark and on are fixed here, never taken from the request (FastAPI would read them from the query).
+        def route(request: Request, event_id: int):
+            return mark_event(request, event_id, mark, on)
+        return route
 
     # /save and /unsave are the old names, still posted by list pages opened before Like.
     for path, mark, on in (("like", "liked", True), ("save", "liked", True), ("unlike", "liked", False),
                            ("unsave", "liked", False), ("going", "going", True), ("notgoing", "going", False),
                            ("didntgo", "skipped", True)):
-        def route(request: Request, event_id: int, mark=mark, on=on):
-            return mark_event(request, event_id, mark, on)
-        app.post(f"/events/{{event_id}}/{path}", name=f"event_{path}")(route)
+        app.post(f"/events/{{event_id}}/{path}", name=f"event_{path}")(mark_route(mark, on))
 
     @app.post("/events/{event_id}/rate")
     def rate_event(request: Request, event_id: int, rating: str = Form("")):

@@ -319,3 +319,31 @@ def test_liked_section_and_rename_link(conn, sites):
     assert 'href="#saved">Liked (1)</a>' in html
     assert '<a class="rename" href="/preferences#title">Rename</a>' in html
     assert "Save for later" not in html
+
+
+def test_query_words_cannot_change_what_a_button_does(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    jazz = ids["Jazz Night"]
+    assert client.post(f"/events/{jazz}/like?mark=bogus&on=0").status_code == 303
+    assert liked(conn, client) == [jazz]
+    client.post(f"/events/{jazz}/unlike?on=1")
+    assert liked(conn, client) == []
+
+
+def test_didnt_go_takes_back_the_rating(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/going")
+    clock.now = NOW + timedelta(days=4)
+    client.post(f"/events/{jazz}/rate", data={"rating": "5"})
+    client.post(f"/events/{jazz}/didntgo")
+    assert db.ratings(conn, ana_id(client)) == {}
+
+
+def test_old_list_pages_still_hear_saved(conn, sites):
+    # A list page opened before Like reads "saved" from the answer.
+    client, ai, ids = ready(conn, sites)
+    jazz = ids["Jazz Night"]
+    assert client.post(f"/events/{jazz}/save", headers=FETCH).json()["saved"] is True
+    assert client.post(f"/events/{jazz}/unsave", headers=FETCH).json()["saved"] is False

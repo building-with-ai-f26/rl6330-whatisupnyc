@@ -645,8 +645,13 @@ def set_mark(conn: Database, user_id: str, list_id: int | None, event_id: int, m
                 "skipped": f"{_OVER} AND EXISTS (SELECT 1 FROM list_marks m WHERE m.list_id = l.id"
                            " AND m.event_id = e.id AND m.going_at IS NOT NULL)"}[mark]
         also = {"going": ", skipped_at = NULL", "skipped": ", going_at = NULL"}.get(mark, "")
+        # Didn't go also takes back the reader's rating of it: they didn't go, so it guides nothing.
+        unrate = ("WITH unrated AS (DELETE FROM event_ratings WHERE user_id = %(u)s AND event_id = %(e)s"
+                  f" AND EXISTS (SELECT 1 FROM list_marks m JOIN events e ON e.id = m.event_id"
+                  f" WHERE m.user_id = %(u)s AND m.event_id = %(e)s AND m.list_id = {_EXACT_LIST}"
+                  f" AND m.going_at IS NOT NULL AND {_OVER})) ") if mark == "skipped" else ""
         written = c.execute(
-            f"INSERT INTO list_marks (list_id, user_id, event_id, {column})"
+            unrate + f"INSERT INTO list_marks (list_id, user_id, event_id, {column})"
             f" SELECT l.id, %(u)s, e.id, %(n)s FROM reader_lists l, events e"
             f" WHERE l.id = {_EXACT_LIST} AND e.id = %(e)s AND {_ON_READERS_LISTS} AND {when}"
             f" ON CONFLICT (list_id, event_id) DO UPDATE SET {column} = excluded.{column}{also}",
