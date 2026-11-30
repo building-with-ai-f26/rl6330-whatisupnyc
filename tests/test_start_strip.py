@@ -129,3 +129,13 @@ def test_the_strip_can_be_moved_by_hand_with_arrows_and_never_stops_on_a_tap(con
     assert 'class="tk-arrow tk-next" aria-label="More events"' in strip
     # The page's script moves it, so a tapped card keeping focus can't freeze a CSS animation.
     assert "@keyframes tk" not in html and ":focus-within .tk-track" not in html
+
+
+def test_the_strip_starts_in_its_middle_so_a_swipe_back_from_the_first_card_never_sticks(conn, sites):
+    add(conn, "Knicks Game", points=80, image_url=PICTURE, category="Sports")
+    html = client_for(conn, sites).get("/").text
+    # The row can't scroll before its start, and a swipe there reports no scroll at all, so the script
+    # starts on the second copy of the cards (it looks the same) and keeps the row between half a copy
+    # and one and a half copies from the start.
+    assert "scroller.scrollLeft = copyWidth();" in html
+    assert "copyWidth() * 1.5" in html and "copyWidth() * 0.5" in html
