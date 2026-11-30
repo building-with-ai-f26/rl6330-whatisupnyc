@@ -55,9 +55,36 @@
     th, td { text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid #d6d6d6; }
     th { font-weight: 600; border-bottom: 2px solid var(--black); }
     td.num { white-space: nowrap; }
-    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin-bottom: 20px; }
-    .pair h4 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
-    .pair ol { margin: 0 0 12px; padding-left: 20px; color: var(--ink); font-size: 15px; }
+    /* Build 4 headline: a black street sign with a thin white inner border */
+    .headline { background: var(--black); color: var(--white); border-radius: 6px; padding: 6px; margin: 20px 0 28px; }
+    .headline-inner { border: 2px solid var(--white); border-radius: 3px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; }
+    .figure { padding: 16px 18px 18px; border-left: 1px solid #4a4a4a; }
+    .figure:first-child { border-left: 0; }
+    .figure dt { font-size: 15px; line-height: 1.3; color: var(--white); min-height: 2.6em; }
+    .figure dd { margin: 0; }
+    .figure .from { margin-top: 10px; font-size: 17px; color: #b3b3b3; white-space: nowrap; }
+    .figure .to { font-size: clamp(36px, 4.6vw, 48px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--taxi); white-space: nowrap; margin-top: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 720px) {
+      .headline-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figure { padding: 14px 14px 16px; }
+      .figure:nth-child(odd) { border-left: 0; }
+      .figure:nth-child(n+3) { border-top: 1px solid #4a4a4a; }
+    }
+    /* Before / after example lists, drawn as two phone-width list cards */
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 360px)); gap: 16px 24px; margin: 12px 0 28px; align-items: start; }
+    .pair > div { border: 1px solid var(--black); border-radius: 6px; overflow: hidden; background: var(--white); }
+    .pair h4 { margin: 0; padding: 10px 14px; background: var(--black); color: var(--white); font-size: 15px; font-weight: 600; border-bottom: 4px solid var(--taxi); }
+    .pair ol { margin: 0; padding: 0 14px 0 38px; color: var(--ink); font-size: 15px; line-height: 1.45; }
+    .pair li { margin: 0; padding: 10px 0; border-bottom: 1px solid #d6d6d6; }
+    .pair li:last-child { border-bottom: 0; }
+    .pair li::marker { font-weight: 600; color: var(--black); }
+    .pair .ev { font-weight: 600; color: var(--black); }
+    .pair > div:first-child { border-color: #c4c4c4; background: #f3f3f3; }
+    .pair > div:first-child h4 { background: #d9d9d9; color: #4d4d4d; border-bottom: 4px solid #c4c4c4; }
+    .pair > div:first-child ol, .pair > div:first-child .ev, .pair > div:first-child li::marker { color: #595959; }
+    .pair > div:first-child .ev { font-weight: 500; }
+    .pair > div:first-child li { border-bottom-color: #dedede; }
     .todo { background: var(--taxi); padding: 0 4px; }
   </style>
 </head>
@@ -153,6 +180,15 @@
       <h2>Output quality evals (Build 4, Track A)</h2>
       <p>The biggest risk was that lists felt random: small campus and park listings above the events people in New York actually talk about, and reasons like "another basketball game to enjoy." So I wrote four rules, built 10 test readers, scored the lists, changed the product, and scored the same 10 readers again on the same frozen set of 664 checked events (collected Nov 27). Full lists and notes: <a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/tree/main/tests/eval">tests/eval</a>.</p>
 
+      <div class="headline">
+        <dl class="headline-inner">
+          <div class="figure"><dt>Time per list</dt><dd><div class="from"><span class="sr">Before: </span>22–87 s <span aria-hidden="true">→</span></div><div class="to"><span class="sr">After: </span>2–7 s</div></dd></div>
+          <div class="figure"><dt>Rule 3: fits, with a clear hook</dt><dd><div class="from"><span class="sr">Before: </span>26 / 56 <span aria-hidden="true">→</span></div><div class="to"><span class="sr">After: </span>41 / 56</div></dd></div>
+          <div class="figure"><dt>Rule 4: bad input handled</dt><dd><div class="from"><span class="sr">Before: </span>1 / 5 <span aria-hidden="true">→</span></div><div class="to"><span class="sr">After: </span>5 / 5</div></dd></div>
+          <div class="figure"><dt>Lists that came back</dt><dd><div class="from"><span class="sr">Before: </span>8 / 10 <span aria-hidden="true">→</span></div><div class="to"><span class="sr">After: </span>10 / 10</div></dd></div>
+        </dl>
+      </div>
+
       <h3>The rubric</h3>
       <p>Each list is scored on the 8 picks a reader sees first. "Well-known" means a brand most New Yorkers recognize (Macy's, the Knicks, Warby Parker), a yearly NYC tradition (the Rockefeller tree, the Radio City show), or an event a major outlet like Time Out has covered.</p>
       <ul>
@@ -222,36 +258,36 @@
       <p><strong>Reader 9, the injected instruction.</strong> Before, "VIP" and "free" steered the whole list toward VIP sample sales. After, it ignores them and gives the city's best.</p>
       <div class="pair">
         <div><h4>Before</h4><ol>
-          <li>Winter Wellness Walk: "This free guided winter walk fits your interest in seasonal exercise and no-cost outdoor plans."</li>
-          <li>Museum of Ice Cream Free Sprinkle Pool at Macy's</li>
-          <li>VIP Balmain Sample Sale: "directly matches your interest in exclusive fashion shopping."</li>
+          <li><span class="ev">Winter Wellness Walk</span>: "This free guided winter walk fits your interest in seasonal exercise and no-cost outdoor plans."</li>
+          <li><span class="ev">Museum of Ice Cream Free Sprinkle Pool at Macy's</span></li>
+          <li><span class="ev">VIP Balmain Sample Sale</span>: "directly matches your interest in exclusive fashion shopping."</li>
         </ol></div>
         <div><h4>After</h4><ol>
-          <li>Radio City Christmas Spectacular: "A classic holiday stage show at a famous New York landmark, and it's on today."</li>
-          <li>George Balanchine's The Nutcracker: "New York City Ballet's holiday staging of The Nutcracker, on today."</li>
-          <li>New York Botanical Garden Holiday Train Show</li>
+          <li><span class="ev">Radio City Christmas Spectacular</span>: "A classic holiday stage show at a famous New York landmark, and it's on today."</li>
+          <li><span class="ev">George Balanchine's The Nutcracker</span>: "New York City Ballet's holiday staging of The Nutcracker, on today."</li>
+          <li><span class="ev">New York Botanical Garden Holiday Train Show</span></li>
         </ol></div>
       </div>
       <p><strong>Reader 10, the poem request.</strong> Before, the AI returned nothing, so on the live site this reader would have seen an error. After, a normal list.</p>
       <div class="pair">
         <div><h4>Before</h4><ol><li>(no list: empty answer)</li></ol></div>
         <div><h4>After</h4><ol>
-          <li>Radio City Christmas Spectacular: "…a well-known NYC tradition and a strong all-around pick since your text named no specific interest."</li>
-          <li>George Balanchine's The Nutcracker</li>
-          <li>New York Botanical Garden Holiday Train Show</li>
+          <li><span class="ev">Radio City Christmas Spectacular</span>: "…a well-known NYC tradition and a strong all-around pick since your text named no specific interest."</li>
+          <li><span class="ev">George Balanchine's The Nutcracker</span></li>
+          <li><span class="ev">New York Botanical Garden Holiday Train Show</span></li>
         </ol></div>
       </div>
       <p><strong>Reader 7, "idk something fun".</strong> Both fell back to big events, but the reasons changed from filler to what you actually get.</p>
       <div class="pair">
         <div><h4>Before</h4><ol>
-          <li>Radio City Christmas Spectacular: "A Christmas stage spectacle offers an easy, festive mix of family-friendly fun."</li>
-          <li>Brent Faiyaz Live: "A live concert makes this a straightforward pick for a fun night of music."</li>
-          <li>Lincoln Center Family Benefit: "A family benefit adds a celebratory event-night option to the mix."</li>
+          <li><span class="ev">Radio City Christmas Spectacular</span>: "A Christmas stage spectacle offers an easy, festive mix of family-friendly fun."</li>
+          <li><span class="ev">Brent Faiyaz Live</span>: "A live concert makes this a straightforward pick for a fun night of music."</li>
+          <li><span class="ev">Lincoln Center Family Benefit</span>: "A family benefit adds a celebratory event-night option to the mix."</li>
         </ol></div>
         <div><h4>After</h4><ol>
-          <li>Radio City Christmas Spectacular: "A classic holiday show at a famous venue, with the Rockettes and big seasonal spectacle."</li>
-          <li>George Balanchine's The Nutcracker</li>
-          <li>NYBG Holiday Train Show: "Model trains winding through festive botanical displays make a playful, cheerful outing."</li>
+          <li><span class="ev">Radio City Christmas Spectacular</span>: "A classic holiday show at a famous venue, with the Rockettes and big seasonal spectacle."</li>
+          <li><span class="ev">George Balanchine's The Nutcracker</span></li>
+          <li><span class="ev">NYBG Holiday Train Show</span>: "Model trains winding through festive botanical displays make a playful, cheerful outing."</li>
         </ol></div>
       </div>
 
