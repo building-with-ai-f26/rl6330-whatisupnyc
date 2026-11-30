@@ -186,6 +186,19 @@
       </div>
       <p class="meta">Rules 1–3 compare readers 1–7, the ones scored on them in both rounds (reader 8 timed out before; 9 and 10 are scored on rule 4). On all 10 after: rule 1 25/30, rule 2 10/10, rule 3 47/64. To tell the prompt's effect from the model's, the new prompt was also run on MiniMax: it fixed the vague and hostile readers there too, but took 16–120 seconds a list.</p>
 
+      <h3>Model comparison</h3>
+      <p>Same 10 readers, same events. Cost is what the eval runs actually cost, per list.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model and prompt</th><th>Time per list</th><th>Lists that came back</th><th>Cost per list</th></tr></thead>
+          <tbody>
+            <tr><td>MiniMax-M3.1-Flash-Preview, old prompt</td><td class="num">22–87 s; 4 tries timed out at 120 s</td><td class="num">8 / 10</td><td class="num">about $0.01</td></tr>
+            <tr><td>MiniMax-M3.1-Flash-Preview, new prompt</td><td class="num">16–120 s</td><td class="num">10 / 10</td><td class="num">about $0.01</td></tr>
+            <tr><td>Claude Sonnet 5.5, new prompt (live now)</td><td class="num">2–7 s</td><td class="num">10 / 10</td><td class="num">about $0.03</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h3>Per reader, after</h3>
       <div class="table-wrap">
         <table>
@@ -251,7 +264,15 @@
       </ul>
 
       <h3>Outside check</h3>
-      <p><span class="todo">[You: who reviewed the after lists (a target user outside class, no name needed), what they said works, and what still feels off. Their words, briefly.]</span></p>
+      <p>Three friends, people new to New York, tried whatisupnyc.com on Nov 24, before the Build 4 changes. Their feedback was about sign-up rather than the picks (translated from Indonesian where needed):</p>
+      <ul>
+        <li><strong>What works:</strong> "pretty cool" and "looks good," from the one who went all the way to a list.</li>
+        <li><strong>Too many steps:</strong> "if you can combine name, email and days into one step, it would help, with fewer steps people would be more willing to register."</li>
+        <li><strong>Days:</strong> a button to pick every day at once; one tester thought only one day could be picked.</li>
+        <li><strong>Time of day:</strong> "I would suggest adding the times for the days," like morning, afternoon, evening or night.</li>
+        <li><strong>A blank box is hard:</strong> "more specific event categories to choose from, to give an idea of what they need to put."</li>
+      </ul>
+      <p><span class="todo">[You: one tester's reaction to the improved lists, from the live site since Nov 29]</span></p>
     </section>
 
     <!-- WEEKLY BUILD LOG (Updated at least twice a week via Git commits) -->
@@ -263,7 +284,7 @@
         <h3>Build 4 · Test & Improve, Track A: Output Quality (Due Nov 30)</h3>
         <ul>
           <li><strong>What shipped:</strong> An output-quality eval: a four-rule rubric, 10 test readers (5 normal, 3 messy, 2 adversarial) and a script that runs them all on a frozen copy of 664 checked events, so the before and after rounds see exactly the same events (<a href="#evals">results above</a>). A rewritten picking prompt: decide what kind of event the reader wants, put well-known events of that kind first, write reasons from the event's own details, and fall back to the city's best when the request is vague or hostile. Claude Sonnet 5.5 is now the AI model on whatisupnyc.com (deployed Nov 29), with MiniMax and the free OpenRouter model as backups; a list takes 2 to 7 seconds instead of one to two minutes. Scores on readers 1–7 went from 13/21 to 16/21 on well-known first and from 26/56 to 41/56 on fit and hooks, and bad input went from 1/5 to 5/5 handled.</li>
-          <li><strong>Things learned with AI:</strong> <span class="todo">[You]</span></li>
+          <li><strong>Things learned with AI:</strong> A cheaper model like MiniMax works, but really slowly: one to two minutes a list, sometimes timing out. Claude Sonnet 5.5 is still cheap, about $0.03 a list, and answers in seconds (<a href="#evals">comparison table</a>). That speed changes the user experience a lot, so choosing the right model matters as much as the prompt.</li>
           <li><strong>What broke / changed in PRD:</strong> <span class="todo">[You: what broke this week, and what the evidence changed in the PRD (PRD v4)]</span></li>
           <li><strong>Cost & time this week:</strong> <span class="todo">[You: $__ of Claude Code usage from /usage]</span>, about $0.55 on AI APIs for the eval runs (Claude Sonnet 5.5 and MiniMax) · <span class="todo">[You: hours]</span></li>
         </ul>
