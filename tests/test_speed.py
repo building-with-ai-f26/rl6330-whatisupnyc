@@ -40,7 +40,7 @@ def test_saving_takes_few_trips_and_no_reload(conn, sites, trips):
     client, ai, ids = ready(conn, sites)
     trips["n"] = 0
     response = client.post(f"/events/{ids['Jazz Night']}/save", headers=FETCH, follow_redirects=False)
-    assert response.status_code == 200 and response.json() == {"saved": True}
+    assert response.status_code == 200 and response.json() == {"on": True}
     assert trips["n"] <= 7, trips["n"]  # was 15, plus 21 for the reload
 
 
@@ -71,3 +71,17 @@ def test_an_error_inside_a_reader_block_undoes_it_and_drops_the_reader_role(conn
     with conn.connection() as c:
         assert c.execute("select current_user = session_user as owner").fetchone()["owner"]
         assert c.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+
+
+def test_rating_takes_few_trips(conn, sites, trips):
+    from datetime import timedelta
+    from tests.test_main import NOW
+    from tests.test_saved_lists import Clock
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    client.post(f"/events/{ids['Jazz Night']}/going", headers=FETCH)
+    clock.now = NOW + timedelta(days=4)
+    trips["n"] = 0
+    response = client.post(f"/events/{ids['Jazz Night']}/rate", data={"rating": "4"}, headers=FETCH)
+    assert response.json() == {"rating": 4}
+    assert trips["n"] <= 4, trips["n"]  # was 8: the reader, a list check and an event lookup before the write

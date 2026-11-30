@@ -441,13 +441,6 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         )
         return HTMLResponse(html)
 
-    def event_on_readers_lists(reader: Reader, event_id: int):
-        """The event, if it was on one of this reader's lists; otherwise None."""
-        d = get_deps()
-        if event_id not in db.history_event_ids(d.conn, reader.profile.id):
-            return None
-        return db.events_by_ids(d.conn, [event_id]).get(event_id)
-
     def from_page_script(request: Request) -> bool:
         """Sent by the dashboard's own buttons, which update the page in place instead of reloading it."""
         return request.headers.get("x-requested-with") == "fetch"
@@ -455,36 +448,36 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
     def not_on_your_lists(reader: Reader) -> HTMLResponse:
         return finish(notice("Not found", "That event isn't on your lists.", [("/newsletter", "Back to my list")], 404), reader)
 
-    @app.post("/events/{event_id}/save")
-    def save_event_for_later(request: Request, event_id: int):
-        reader = listed_reader(request)
-        if not isinstance(reader, Reader):
-            return reader
-        if over_limit(request, "event_actions"):
-            return finish(too_many(request), reader)
-        d = get_deps()
-        # The list history alone answers this (the events table guards that the event exists).
-        if event_id not in db.history_event_ids(d.conn, reader.profile.id):
-            return not_on_your_lists(reader)
-        try:
-            db.save_for_later(d.conn, reader.profile.id, event_id, d.clock())
-        except psycopg.errors.ForeignKeyViolation:
-            return not_on_your_lists(reader)  # on an old list, but the event itself is gone
-        if from_page_script(request):
-            return finish(JSONResponse({"saved": True}), reader)
-        return finish(RedirectResponse(f"/newsletter#event-{event_id}", status_code=303), reader)
+    NOT_GOING_YET = "Going is for events on your list that haven't happened yet."
+    NOT_WENT = "Ratings and Didn't go are for events you said you're going to, once they've happened."
 
-    @app.post("/events/{event_id}/unsave")
-    def unsave_event(request: Request, event_id: int):
+    def mark_event(request: Request, event_id: int, mark: str, on: bool):
+        """Like, Going or Didn't go, on or off, for the list being viewed (?list=ID). One checked write."""
         reader = listed_reader(request)
         if not isinstance(reader, Reader):
             return reader
         if over_limit(request, "event_actions"):
             return finish(too_many(request), reader)
-        db.unsave(get_deps().conn, reader.profile.id, event_id)
+        if list_gone(request, reader):
+            return list_deleted(reader)
+        d = get_deps()
+        if not db.set_mark(d.conn, reader.profile.id, reader.profile.list_id, event_id, mark, on, d.clock()):
+            if mark == "liked":
+                return not_on_your_lists(reader)
+            text = NOT_GOING_YET if mark == "going" else NOT_WENT
+            return finish(notice("Can't mark that", text, [(f"/newsletter{list_query(reader)}", "Back to my list")], 400), reader)
         if from_page_script(request):
-            return finish(JSONResponse({"saved": False}), reader)
-        return finish(RedirectResponse(f"/newsletter#event-{event_id}", status_code=303), reader)
+            return finish(JSONResponse({"on": on}), reader)
+        anchor = f"#rate-{event_id}" if mark == "skipped" else f"#event-{event_id}"
+        return finish(RedirectResponse(f"/newsletter{list_query(reader)}{anchor}", status_code=303), reader)
+
+    # /save and /unsave are the old names, still posted by list pages opened before Like.
+    for path, mark, on in (("like", "liked", True), ("save", "liked", True), ("unlike", "liked", False),
+                           ("unsave", "liked", False), ("going", "going", True), ("notgoing", "going", False),
+                           ("didntgo", "skipped", True)):
+        def route(request: Request, event_id: int, mark=mark, on=on):
+            return mark_event(request, event_id, mark, on)
+        app.post(f"/events/{{event_id}}/{path}", name=f"event_{path}")(route)
 
     @app.post("/events/{event_id}/rate")
     def rate_event(request: Request, event_id: int, rating: str = Form("")):
@@ -493,18 +486,19 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             return reader
         if over_limit(request, "event_actions"):
             return finish(too_many(request), reader)
-        event = event_on_readers_lists(reader, event_id)
-        if event is None:
-            return not_on_your_lists(reader)
+        if list_gone(request, reader):
+            return list_deleted(reader)
         d = get_deps()
         stars = int(rating) if rating.isdigit() else 0
-        if not 1 <= stars <= 5 or not event.event.is_over(d.clock()):
-            text = "Ratings go from 1 to 5, for events that have already happened."
-            return finish(notice("Can't rate that", text, [("/newsletter", "Back to my list")], 400), reader)
-        db.rate_event(d.conn, reader.profile.id, event_id, stars, d.clock())
+        back = [(f"/newsletter{list_query(reader)}", "Back to my list")]
+        if not 1 <= stars <= 5:
+            return finish(notice("Can't rate that", "Ratings go from 1 to 5.", back, 400), reader)
+        # One statement checks the event is Going on this list and has happened, and saves the rating.
+        if not db.rate_went(d.conn, reader.profile.id, reader.profile.list_id, event_id, stars, d.clock()):
+            return finish(notice("Can't rate that", NOT_WENT, back, 400), reader)
         if from_page_script(request):
             return finish(JSONResponse({"rating": stars}), reader)
-        return finish(RedirectResponse(f"/newsletter#rate-{event_id}", status_code=303), reader)
+        return finish(RedirectResponse(f"/newsletter{list_query(reader)}#rate-{event_id}", status_code=303), reader)
 
     def listed_reader(request: Request) -> Reader | Response:
         """A reader with preferences, signed in or on their first look; anyone else goes to sign in."""

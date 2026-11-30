@@ -36,43 +36,94 @@ def test_dashboard_never_shows_scores(conn, sites):
     assert "score" not in html
 
 
-def test_save_for_later_and_unsave(conn, sites):
+def lists_of(conn, client):
+    return [i for i, _ in db.reader_lists(conn, ana_id(client))]
+
+
+def liked(conn, client, list_id=None):
+    return db.marked_ids(conn, ana_id(client), list_id, "liked")
+
+
+def test_like_and_unlike(conn, sites):
     client, ai, ids = ready(conn, sites)
     jazz = ids["Jazz Night"]
-    response = client.post(f"/events/{jazz}/save")
+    response = client.post(f"/events/{jazz}/like")
     assert (response.status_code, response.headers["location"]) == (303, f"/newsletter#event-{jazz}")
-    assert db.saved_for_later_ids(conn, ana_id(client)) == [jazz]
-    html = client.get("/newsletter").text
-    saved_section = html[html.index('id="saved"'):]
-    assert f'id="saved-{jazz}"' in saved_section
-    client.post(f"/events/{jazz}/unsave")
-    assert db.saved_for_later_ids(conn, ana_id(client)) == []
+    assert liked(conn, client) == [jazz]
+    client.post(f"/events/{jazz}/unlike")
+    assert liked(conn, client) == []
 
 
-def test_only_events_on_the_readers_lists_can_be_saved_or_rated(conn, sites):
+def test_old_save_buttons_still_like(conn, sites):
     client, ai, ids = ready(conn, sites)
-    never_listed = ids["Park Walk"]
-    assert client.post(f"/events/{never_listed}/save").status_code == 404
-    assert client.post(f"/events/{never_listed}/rate", data={"rating": "4"}).status_code == 404
-    assert client.post("/events/999999/save").status_code == 404
-    assert db.saved_for_later_ids(conn, ana_id(client)) == [] and db.ratings(conn, ana_id(client)) == {}
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/save")
+    assert liked(conn, client) == [jazz]
+    client.post(f"/events/{jazz}/unsave")
+    assert liked(conn, client) == []
 
 
-def test_rating_an_event_you_went_to(conn, sites):
+def test_marks_land_on_the_list_being_viewed(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    jazz = ids["Jazz Night"]
+    client.post("/lists/new", data={"title": "Sport", "interests": "games", "days": ["Saturday"], "send_hour": "9"})
+    first, sport = lists_of(conn, client)
+    response = client.post(f"/events/{jazz}/like?list={sport}")
+    assert response.headers["location"] == f"/newsletter?list={sport}#event-{jazz}"
+    client.post(f"/events/{jazz}/going?list={sport}")
+    assert liked(conn, client, sport) == [jazz] and liked(conn, client, first) == []
+    assert db.marked_ids(conn, ana_id(client), sport, "going") == [jazz]
+
+
+def test_marks_on_a_deleted_list_are_refused(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    jazz = ids["Jazz Night"]
+    assert client.post(f"/events/{jazz}/like?list=999999").status_code == 404
+    assert liked(conn, client) == []
+
+
+def test_going_then_rate_then_change_the_rating(conn, sites):
     clock = Clock()
     client, ai, ids = ready(conn, sites, clock)
     jazz = ids["Jazz Night"]
+    assert client.post(f"/events/{jazz}/going").status_code == 303
     assert client.post(f"/events/{jazz}/rate", data={"rating": "4"}).status_code == 400  # hasn't happened yet
     clock.now = NOW + timedelta(days=4)  # the events were 3 days out
-    html = open_list(client).text
-    rate_section = html[html.index('id="rate"'):]
-    assert f'id="rate-{jazz}"' in rate_section
+    assert client.post(f"/events/{jazz}/going").status_code == 400  # too late to say Going
     for bad in ("0", "6", "five", ""):
         assert client.post(f"/events/{jazz}/rate", data={"rating": bad}).status_code == 400
     assert client.post(f"/events/{jazz}/rate", data={"rating": "5"}).status_code == 303
-    assert db.ratings(conn, ana_id(client)) == {jazz: 5}
-    html = client.get("/newsletter").text
-    assert 'aria-label="Rate 5 out of 5" aria-pressed="true"' in html
+    assert client.post(f"/events/{jazz}/rate", data={"rating": "3"}).status_code == 303
+    assert db.ratings(conn, ana_id(client)) == {jazz: 3}
+
+
+def test_rating_needs_going(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    clock.now = NOW + timedelta(days=4)
+    assert client.post(f"/events/{ids['Jazz Night']}/rate", data={"rating": "4"}).status_code == 400
+    assert db.ratings(conn, ana_id(client)) == {}
+
+
+def test_didnt_go(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/going")
+    assert client.post(f"/events/{jazz}/didntgo").status_code == 400  # hasn't happened yet
+    clock.now = NOW + timedelta(days=4)
+    assert client.post(f"/events/{jazz}/didntgo").status_code == 303
+    assert db.marked_ids(conn, ana_id(client), None, "going") == []
+    assert db.marked_ids(conn, ana_id(client), None, "skipped") == [jazz]
+    assert client.post(f"/events/{jazz}/rate", data={"rating": "4"}).status_code == 400
+
+
+def test_not_going_any_more(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/going")
+    client.post(f"/events/{jazz}/notgoing")
+    assert db.marked_ids(conn, ana_id(client), None, "going") == []
 
 
 def test_more_like_these_form_covers_every_card(conn, sites):
@@ -136,8 +187,8 @@ def test_more_like_these_keeps_the_ticked_events_on_the_list(conn, sites):
     jazz = ids["Jazz Night"]
     client.post("/newsletter/more", data={"event_ids": [jazz]})
     html = client.get("/newsletter").text
-    assert f'id="event-{jazz}"' in html  # still on the list, so nothing is saved for them
-    assert db.saved_for_later_ids(conn, ana_id(client)) == []
+    assert f'id="event-{jazz}"' in html  # still on the list, so nothing is liked for them
+    assert liked(conn, client) == []
 
 
 def test_a_picture_that_fails_to_load_leaves_the_plain_block(conn, sites):
@@ -153,6 +204,7 @@ def test_a_running_event_is_not_rated_until_it_ends(conn, sites):
     jazz = ids["Jazz Night"]
     with conn.connection() as c:
         c.execute("update events set ends_at = start + interval '10 days' where id = %s", (jazz,))
+    client.post(f"/events/{jazz}/going")
     clock.now = NOW + timedelta(days=4)  # started, still running
     html = client.get("/newsletter").text
     assert f'id="rate-{jazz}"' not in html
@@ -166,9 +218,10 @@ def test_buttons_on_the_page_answer_without_a_reload(conn, sites):
     clock = Clock()
     client, ai, ids = ready(conn, sites, clock)
     jazz = ids["Jazz Night"]
-    assert client.post(f"/events/{jazz}/save", headers=FETCH).json() == {"saved": True}
-    assert db.saved_for_later_ids(conn, ana_id(client)) == [jazz]
-    assert client.post(f"/events/{jazz}/unsave", headers=FETCH).json() == {"saved": False}
+    assert client.post(f"/events/{jazz}/like", headers=FETCH).json() == {"on": True}
+    assert liked(conn, client) == [jazz]
+    assert client.post(f"/events/{jazz}/unlike", headers=FETCH).json() == {"on": False}
+    assert client.post(f"/events/{jazz}/going", headers=FETCH).json() == {"on": True}
     clock.now = NOW + timedelta(days=4)
     assert client.post(f"/events/{jazz}/rate", data={"rating": "4"}, headers=FETCH).json() == {"rating": 4}
     assert db.ratings(conn, ana_id(client)) == {jazz: 4}
