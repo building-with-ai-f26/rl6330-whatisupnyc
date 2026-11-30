@@ -88,12 +88,20 @@
 
     /* The strip: upcoming events sliding right to left, full width at the foot of the sign. Each card is a
        button that adds the event to the new reader's list. It needs JavaScript, like the steps. */
-    .ticker { margin: auto calc(-1 * var(--gutter)) 0; padding: 22px 0 16px; overflow: hidden; }
+    .ticker { position: relative; margin: auto calc(-1 * var(--gutter)) 0; padding: 22px 0 16px; }
+    /* A row people can swipe or drag; the script below moves it slowly when nobody is. */
+    .tk-scroll { overflow-x: auto; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; }
+    .tk-scroll::-webkit-scrollbar { display: none; }
+    .tk-scroll.dragging { cursor: grabbing; user-select: none; }
+    .tk-scroll.dragging .tk-card { pointer-events: none; }
+    .tk-arrow { position: absolute; top: calc(22px + 40px); transform: translateY(-50%); z-index: 1; width: 44px; height: 44px; padding: 0; border-radius: 4px; background: var(--taxi); color: var(--black); font-size: 22px; line-height: 44px; opacity: 0; pointer-events: none; transition: opacity 150ms; }
+    .tk-prev { left: 16px; }
+    .tk-next { right: 16px; }
+    @media (hover: hover) { .ticker:hover .tk-arrow { opacity: 1; pointer-events: auto; } }
+    .tk-arrow:focus-visible { opacity: 1; pointer-events: auto; }
     html:not(.js) .ticker { display: none; }
-    .tk-track { display: flex; gap: 12px; width: max-content; list-style: none; margin: 0; padding: 0; animation: tk 140s linear infinite; }
-    .ticker:hover .tk-track, .ticker:focus-within .tk-track { animation-play-state: paused; }
+    .tk-track { display: flex; gap: 12px; width: max-content; list-style: none; margin: 0; padding: 0; }
     /* The list is there twice, so moving it by half (and half a gap) starts it over without a jump. */
-    @keyframes tk { to { transform: translateX(calc(-50% - 6px)); } }
     .tk-card { display: flex; gap: 10px; align-items: center; width: 270px; background: #161616; border-radius: 4px; padding: 8px; color: var(--white); font: inherit; text-align: left; border: 0; cursor: pointer; transition: background-color 120ms; }
     .tk-card[aria-pressed="false"]:hover { background: #262626; }
     .tk-card[aria-pressed="true"] { background: var(--taxi); color: var(--black); }
@@ -110,7 +118,7 @@
     @media (prefers-reduced-motion: reduce) {
       .js .stepping .step.current { animation: none; }
       /* A still row to swipe, without the copy that makes the loop. */
-      .tk-track { animation: none; width: auto; overflow-x: auto; padding: 0 var(--gutter); }
+      .tk-track { padding: 0 var(--gutter); }
       .tk-track [aria-hidden="true"] { display: none; }
     }
   </style>
@@ -192,7 +200,10 @@
     </div>
     {% if strip %}
     <aside class="ticker" aria-label="Events coming up in NYC. Tap one to add it to your list.">
-      <ul class="tk-track" style="animation-duration: {{ strip | length * 7 }}s">
+      <button type="button" class="tk-arrow tk-prev" aria-label="Earlier events">←</button>
+      <button type="button" class="tk-arrow tk-next" aria-label="More events">→</button>
+      <div class="tk-scroll">
+      <ul class="tk-track">
         {%- for copy in [false, true] %}{% for item in strip %}
         <li{% if copy %} aria-hidden="true"{% endif %}><button type="button" class="tk-card" data-id="{{ item.id }}" aria-pressed="{{ 'true' if item.id in form.event_ids else 'false' }}"{% if copy %} tabindex="-1"{% endif %}>
           <img src="{{ item.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" width="60" height="60">
@@ -200,6 +211,7 @@
         </button></li>
         {%- endfor %}{% endfor %}
       </ul>
+      </div>
     </aside>
     {% endif %}
   </header>
@@ -359,6 +371,75 @@
           track("strip_event_tapped", { added: on });
         });
       });
+
+
+      // The strip: it drifts slowly by itself, and people can swipe it, drag it with a mouse, or use the
+      // arrows. It pauses while the mouse is over it or someone moves it, and drifts again 2 seconds later.
+      // The cards are shown twice, so jumping back by one copy's width makes it loop without a seam.
+      (function () {
+        var scroller = document.querySelector(".tk-scroll");
+        if (!scroller) return;
+        var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var SPEED = 0.04, WAIT = 2000; // pixels per millisecond; pause after a person moves it
+        var pos = scroller.scrollLeft, set = pos, hovering = false, resumeAt = 0, last = null;
+        function copyWidth() { return scroller.scrollWidth / 2; }
+        function wrap() {
+          var w = copyWidth();
+          if (still || !w) return;
+          if (scroller.scrollLeft >= w) scroller.scrollLeft -= w;
+          else if (scroller.scrollLeft <= 0) scroller.scrollLeft += w;
+          pos = set = scroller.scrollLeft;
+        }
+        function frame(t) {
+          if (last !== null) {
+            if (Math.abs(scroller.scrollLeft - set) > 2) { pos = scroller.scrollLeft; resumeAt = t + WAIT; }
+            if (!hovering && !dragging && t >= resumeAt) {
+              pos += (t - last) * SPEED;
+              if (pos >= copyWidth()) pos -= copyWidth();
+              scroller.scrollLeft = pos;
+            }
+            set = scroller.scrollLeft;
+          }
+          last = t;
+          window.requestAnimationFrame(frame);
+        }
+        scroller.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hovering = true; });
+        scroller.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hovering = false; resumeAt = performance.now() + WAIT; } });
+        scroller.addEventListener("scroll", function () { if (!dragging) window.clearTimeout(scroller.wrapLater), scroller.wrapLater = window.setTimeout(wrap, 150); });
+
+        // Dragging with a mouse (touch screens swipe natively). A drag never counts as a tap.
+        var dragging = false, startX = 0, startLeft = 0, moved = false;
+        scroller.addEventListener("pointerdown", function (e) {
+          if (e.pointerType !== "mouse" || e.button !== 0) return;
+          startX = e.clientX; startLeft = scroller.scrollLeft; moved = false; dragging = true;
+        });
+        scroller.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - startX;
+          if (!moved && Math.abs(dx) > 5) { moved = true; scroller.classList.add("dragging"); try { scroller.setPointerCapture(e.pointerId); } catch (err) {} }
+          if (moved) scroller.scrollLeft = startLeft - dx;
+        });
+        function endDrag() {
+          if (!dragging) return;
+          dragging = false; scroller.classList.remove("dragging");
+          window.setTimeout(function () { moved = false; }, 0);
+          pos = set = scroller.scrollLeft; resumeAt = performance.now() + WAIT; wrap();
+        }
+        scroller.addEventListener("pointerup", endDrag);
+        scroller.addEventListener("pointercancel", endDrag);
+        scroller.addEventListener("click", function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+
+        // The arrows move about three cards.
+        function nudge(direction) {
+          wrap();
+          resumeAt = performance.now() + WAIT;
+          scroller.scrollBy({ left: direction * 3 * 282, behavior: still ? "auto" : "smooth" });
+        }
+        document.querySelector(".tk-prev").addEventListener("click", function () { nudge(-1); });
+        document.querySelector(".tk-next").addEventListener("click", function () { nudge(1); });
+
+        if (!still) window.requestAnimationFrame(frame);
+      })();
 
       if (!stepping) return;
 

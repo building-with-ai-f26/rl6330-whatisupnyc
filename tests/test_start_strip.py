@@ -117,3 +117,15 @@ def test_a_rejected_form_keeps_the_tapped_events(conn, sites):
     html = sign_up_ana(client_for(conn, sites), email="", event_ids=[str(knicks)]).text
     assert f'<input type="hidden" name="event_ids" value="{knicks}">' in html
     assert f'data-id="{knicks}" aria-pressed="true"' in html
+
+
+def test_the_strip_can_be_moved_by_hand_with_arrows_and_never_stops_on_a_tap(conn, sites):
+    add(conn, "Knicks Game", points=80, image_url=PICTURE, category="Sports")
+    html = client_for(conn, sites).get("/").text
+    strip = html.split('class="ticker"', 1)[1].split("</aside>", 1)[0]
+    # A scrollable row a visitor can swipe or drag, with arrow buttons to move it.
+    assert 'class="tk-scroll"' in strip
+    assert 'class="tk-arrow tk-prev" aria-label="Earlier events"' in strip
+    assert 'class="tk-arrow tk-next" aria-label="More events"' in strip
+    # The page's script moves it, so a tapped card keeping focus can't freeze a CSS animation.
+    assert "@keyframes tk" not in html and ":focus-within .tk-track" not in html
