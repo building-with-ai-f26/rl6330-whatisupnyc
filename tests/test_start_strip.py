@@ -110,3 +110,10 @@ def test_start_page_shows_the_strip_and_no_paste_box(conn, sites):
 
 def test_start_page_without_events_has_no_strip(conn, sites):
     assert 'class="ticker"' not in client_for(conn, sites).get("/").text
+
+
+def test_a_rejected_form_keeps_the_tapped_events(conn, sites):
+    knicks = add(conn, "Knicks Game", points=80, image_url=PICTURE, category="Sports")
+    html = sign_up_ana(client_for(conn, sites), email="", event_ids=[str(knicks)]).text
+    assert f'<input type="hidden" name="event_ids" value="{knicks}">' in html
+    assert f'data-id="{knicks}" aria-pressed="true"' in html

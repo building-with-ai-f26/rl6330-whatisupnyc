@@ -98,8 +98,6 @@ def test_start_page_has_every_field_in_one_form_so_it_works_without_javascript(c
         assert field in form
     assert form.count('type="checkbox" name="days"') == 7
     assert 'type="submit"' in form
-    # The paste form is a separate form, after the sign-up flow.
-    assert 'action="/paste"' not in form and html.index('action="/paste#add"') > html.index("</form>")
 
 
 def test_start_step_tracking_sends_no_typed_text(conn, sites):
@@ -121,11 +119,10 @@ def test_server_error_shows_every_field_and_the_message(conn, sites):
     assert 'class="flow"' in response.text
 
 
-def test_paste_message_shows_beside_paste_form_and_flow_keeps_its_steps(conn, sites):
+def test_paste_sent_without_javascript_gets_a_plain_answer(conn, sites):
+    # The start page has no paste box any more; the route still answers a post sent from elsewhere.
     html = client_for(conn, sites).post("/paste", data={"link": "not a link", "caption": "x"}).text
-    assert 'class="flow stepping"' in html
-    assert '<details id="add" class="extra" open>' in html
-    assert html.index('class="message"') > html.index('action="/paste#add"')
+    assert "look right. Please paste the full link" in html and 'href="/"' in html
 
 
 def test_subscriber_saved_with_chosen_days(conn, sites):

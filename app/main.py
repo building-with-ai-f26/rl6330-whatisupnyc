@@ -189,16 +189,20 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             return JSONResponse({"added": False, "message": TOO_MANY}, status_code=429)
         return notice("Please wait", TOO_MANY, [("/", "Back to the start")], 429)
 
-    def start_page(
-        request: Request, message: str = "", status_code: int = 200, paste_message: str = "", form: dict | None = None
-    ) -> HTMLResponse:
-        # message belongs to the sign-up form; paste_message shows beside the "add an event" form.
-        # form holds what the reader already typed (never the password), so a rejected form doesn't make them start over.
-        form = {"interests": "", "name": "", "email": "", "days": [], "send_hour": 8, **(form or {})}
-        # Only a cookie check, so the start page never waits on Supabase.
+    strip = strip_module.Strip()
+
+    def start_page(request: Request, message: str = "", status_code: int = 200, form: dict | None = None) -> HTMLResponse:
+        # form holds what the reader already typed and tapped (never the password), so a rejected form doesn't
+        # make them start over.
+        form = {"interests": "", "name": "", "email": "", "days": [], "send_hour": 8, "event_ids": [], **(form or {})}
+        # Only a cookie check, so the start page never waits on Supabase Auth.
         has_login = any(request.cookies.get(name) for name in (ACCESS_COOKIE, REFRESH_COOKIE, FIRST_LOOK_COOKIE))
+        d = get_deps()
+        now = d.clock()
+        # Kept in memory for a few minutes, so most visits don't wait on the database either.
+        cards = [card(item, now=now) for item in strip.events(d.conn, now)]
         html = page(
-            "index.html", days=DAYS, templates=TEMPLATES, message=message, paste_message=paste_message, form=form,
+            "index.html", days=DAYS, templates=TEMPLATES, message=message, form=form, strip=cards,
             has_login=has_login, send_hours=SEND_TIMES,
         )
         return HTMLResponse(html, status_code=status_code)
@@ -277,8 +281,9 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
     ):
         chosen = [day for day in days if day in DAYS]
         hour = send_hour_from(send_hour)
-        typed = {"interests": interests, "name": name, "email": email, "days": chosen, "send_hour": hour}
         tapped = tapped_events(event_ids)
+        typed = {"interests": interests, "name": name, "email": email, "days": chosen, "send_hour": hour,
+                 "event_ids": tapped}
         # Step 1 is answered by typed interests, events tapped in the strip, or both.
         if not name.strip() or not email.strip() or not (interests.strip() or tapped) or not chosen or not password:
             missing = "Please fill in a name, an email, a password, what kind of event, and at least one day."
@@ -894,9 +899,10 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             db.save_waiting_paste(get_deps().conn, link.strip(), caption)
         message = problem or "Thanks! We'll check it and add the event if we can confirm it on a page we can check."
         if "application/json" in request.headers.get("accept", ""):
-            # The start page's script sends posts this way, so the reader keeps their place in the steps.
             return JSONResponse({"added": not problem, "message": message}, status_code=400 if problem else 200)
-        return start_page(request, paste_message=message)
+        # The start page no longer has the paste box; a post sent from anywhere else gets a plain answer.
+        title = "Couldn't add that post" if problem else "Thanks"
+        return notice(title, message, [("/", "Back to the start")])
 
     return app
 
