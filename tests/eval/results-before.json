@@ -1,0 +1,640 @@
+[
+ {
+  "id": 1,
+  "error": null,
+  "seconds": 87,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "The Christmas Spectacular offers a festive stage show for your holiday-season plans."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "Pinkmas pairs a holiday theme with a free sprinkle pool."
+   },
+   {
+    "id": 1286,
+    "name": "Grand Central Holiday Fair",
+    "reason": "This holiday fair is a direct fit for browsing a Christmas market."
+   },
+   {
+    "id": 1288,
+    "name": "2026 Chinatown Holiday Market",
+    "reason": "The holiday market is a direct match for browsing festive stalls and seasonal finds."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "The origami holiday tree offers a creative seasonal take on holiday trees."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "This holiday market is a direct fit for browsing seasonal goods."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "The winter village's holiday shops offer festive shopping in a holiday setting."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "The holiday light show directly matches your interest in seasonal light displays."
+   },
+   {
+    "id": 1290,
+    "name": "Loaf on Paper Holiday Pop-Up feat. Miffy and Moomin",
+    "reason": "The holiday pop-up features Miffy and Moomin in a seasonal setting."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "Bluey's Aussie Christmas adds a playful holiday event for family outings."
+   },
+   {
+    "id": 1259,
+    "name": "Capital One Café Holiday Pop-Up",
+    "reason": "The holiday pop-up adds another festive-themed stop to the holiday lineup."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "The Nutcracker is a festive ballet pick for enjoying the holiday season."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "The holiday train show offers a train-themed seasonal outing."
+   },
+   {
+    "id": 1153,
+    "name": "Super Sunday Bazaar at Grand Bazaar NYC",
+    "reason": "The holiday bazaar offers another festive market for browsing seasonal goods."
+   },
+   {
+    "id": 1334,
+    "name": "Winter Lantern Festival",
+    "reason": "The Winter Lantern Festival pairs lantern displays with seasonal art, matching your interest in light shows."
+   },
+   {
+    "id": 1292,
+    "name": "Chelsea Holiday Pop-Up Market",
+    "reason": "This holiday pop-up market is a direct fit for Christmas-market browsing."
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "error": null,
+  "seconds": 34,
+  "note": null,
+  "picks": [
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "The Jimmy V Classic is a basketball showcase that matches your love of hoops."
+   },
+   {
+    "id": 936,
+    "name": "Potential NBA Cup/Regular Season: New York Knicks v TBD",
+    "reason": "A Knicks matchup is a direct fit for your interest in the team."
+   },
+   {
+    "id": 1043,
+    "name": "Brooklyn Nets v. Boston Celtics (Kids Day)",
+    "reason": "The Nets versus Celtics gives you another basketball game to enjoy."
+   },
+   {
+    "id": 6,
+    "name": "New York Knicks vs. Atlanta Hawks",
+    "reason": "The Knicks taking on the Hawks is squarely in your sports wheelhouse."
+   },
+   {
+    "id": 325,
+    "name": "New York Rangers vs. San Jose Sharks",
+    "reason": "The Rangers versus Sharks is exactly the kind of hockey matchup you follow."
+   },
+   {
+    "id": 1226,
+    "name": "Hall of Fame New York City, Presented by Motrin: St John's v. Arizona",
+    "reason": "St. John's versus Arizona delivers more college basketball for your broad sports interest."
+   },
+   {
+    "id": 382,
+    "name": "New York Rangers vs. Colorado Avalanche",
+    "reason": "The Rangers versus Avalanche adds another hockey game for your sports calendar."
+   },
+   {
+    "id": 1042,
+    "name": "New York Rangers vs. Columbus Blue Jackets",
+    "reason": "The Rangers versus Blue Jackets is a direct match for your interest in the team."
+   },
+   {
+    "id": 1227,
+    "name": "The Frozen Apple: Cornell University v. University of Maine",
+    "reason": "Cornell versus Maine in The Frozen Apple adds another college sports matchup."
+   },
+   {
+    "id": 10,
+    "name": "New York Rangers vs. Calgary Flames",
+    "reason": "The Rangers versus Flames gives you another team hockey game to watch."
+   },
+   {
+    "id": 12,
+    "name": "New York Rangers vs. Carolina Hurricanes",
+    "reason": "The Rangers versus Hurricanes is a natural fit for your Rangers and sports interests."
+   },
+   {
+    "id": 1228,
+    "name": "Brooklyn Nets v. Oklahoma City Thunder",
+    "reason": "The Nets versus Thunder offers more basketball action with an intriguing opponent."
+   },
+   {
+    "id": 1220,
+    "name": "Brooklyn Nets v. Dallas Mavericks",
+    "reason": "The Nets versus Mavericks rounds out the basketball picks for you."
+   },
+   {
+    "id": 1308,
+    "name": "NYRR Open Run: Canarsie Park",
+    "reason": "This open run adds an active, race-oriented sports outing to your list."
+   },
+   {
+    "id": 1309,
+    "name": "NYRR Open Run: St. Marys Park",
+    "reason": "Another open run brings a change of pace from watching games while staying sports-focused."
+   },
+   {
+    "id": 1310,
+    "name": "NYRR Open Run: Inwood Hill Park",
+    "reason": "This open run continues the selection with a more active sports option."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "error": null,
+  "seconds": 52,
+  "note": "Rerun: the first try failed (ReadTimeout).",
+  "picks": [
+   {
+    "id": 1129,
+    "name": "Shinsegae HYPER GROUND K-Beauty Pop-Up",
+    "reason": "This K-beauty pop-up directly matches your interest in beauty-focused brand activations."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The free Sprinkle Pool at Macy's delivers a no-cost, brand-hosted activity aligned with your free-pop-up interest."
+   },
+   {
+    "id": 1255,
+    "name": "Literatureland by Warby Parker",
+    "reason": "Warby Parker's Literatureland pop-up is a strong match for your interest in branded pop-up shopping."
+   },
+   {
+    "id": 1287,
+    "name": "The High Line Shop Pop-Up",
+    "reason": "The High Line Shop pop-up suits your interest in shopping-centered pop-ups and brand activations."
+   },
+   {
+    "id": 1154,
+    "name": "Mielle Designer Outerwear Sale",
+    "reason": "Mielle's designer outerwear sale is a direct fit for fashion-focused bargain hunting."
+   },
+   {
+    "id": 1160,
+    "name": "nüülee New York — Winter Cashmere Pop-Up",
+    "reason": "nüülee's winter cashmere pop-up combines seasonal fashion with the pop-up format you enjoy."
+   },
+   {
+    "id": 1161,
+    "name": "Millie Savage NYC Pop-Up Shop",
+    "reason": "Millie Savage's NYC pop-up is a direct fit for fashion-focused pop-up shopping."
+   },
+   {
+    "id": 1130,
+    "name": "La Perla Sample Sale",
+    "reason": "La Perla's sample sale delivers the designer fashion shopping you're interested in."
+   },
+   {
+    "id": 1131,
+    "name": "Italian Luxury Menswear Sample Sale",
+    "reason": "The Italian luxury menswear sample sale is squarely within your fashion interest."
+   },
+   {
+    "id": 1132,
+    "name": "3.1 Phillip Lim / 260 Edit Sample Sale",
+    "reason": "The 3.1 Phillip Lim and 260 Edit sample sale is a direct fit for designer fashion."
+   },
+   {
+    "id": 1136,
+    "name": "Off-White & Rhude Black Friday Designer Streetwear Sale",
+    "reason": "Off-White and Rhude's streetwear sale is a direct match for your interest in fashion."
+   },
+   {
+    "id": 1123,
+    "name": "Canali Sample Sale",
+    "reason": "Canali's sample sale adds a luxury fashion label to your sale picks."
+   },
+   {
+    "id": 1138,
+    "name": "NYC Fashion, Beauty and Lifestyle Pop-up Market 2026",
+    "reason": "This fashion, beauty and lifestyle pop-up market directly matches your beauty-and-fashion pop-up interest."
+   },
+   {
+    "id": 1259,
+    "name": "Capital One Café Holiday Pop-Up",
+    "reason": "Capital One Café's holiday pop-up is a festive brand activation matching your branded-pop-up interest."
+   },
+   {
+    "id": 1261,
+    "name": "VIP Balmain Sample Sale",
+    "reason": "Balmain's sample sale is a direct fit for luxury fashion."
+   },
+   {
+    "id": 1122,
+    "name": "Stanley 1913 — Museum of Questionable Gifts Pop-Up",
+    "reason": "Stanley 1913's gift-themed pop-up is a strong match for your interest in brand activations."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "error": null,
+  "seconds": 65,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "A grand holiday stage spectacle offers the live-music energy and scale the reader wants."
+   },
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "Brent Faiyaz brings the reader's preferred R&B sound in a major live show."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "The Jingle Ball delivers a marquee live concert suited to the reader's taste in big music events."
+   },
+   {
+    "id": 1084,
+    "name": "RYAN CASTRO PRESENTS: LOS CHORROS CON RICHY TOUR",
+    "reason": "This tour concert offers a large-scale live set for a reader who favors big musical events."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "Andrea Bocelli's anniversary world tour delivers the sweeping live concert experience the reader seeks."
+   },
+   {
+    "id": 1300,
+    "name": "Lady A: This Winter's Night Tour 2026",
+    "reason": "Lady A's tour brings a full-scale live concert for the reader's big-show taste."
+   },
+   {
+    "id": 1085,
+    "name": "JOHN SUMMIT - CTRL ESCAPE ARENA TOUR",
+    "reason": "John Summit's arena tour pairs electronic music with the large live production the reader likes."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "Doja Cat's tour brings a major hip-hop concert directly in line with the reader's interests."
+   },
+   {
+    "id": 1034,
+    "name": "The Campbell Brothers",
+    "reason": "The Campbell Brothers deliver a live band set for the reader's broader taste in live music."
+   },
+   {
+    "id": 743,
+    "name": "Nick Biello Quintet",
+    "reason": "Nick Biello's quintet offers an intimate live ensemble option beyond the larger concerts."
+   },
+   {
+    "id": 769,
+    "name": "“Divertimento”: string trios by Mozart and Beethoven",
+    "reason": "Mozart and Beethoven string trios deliver a live chamber-music experience for the reader."
+   },
+   {
+    "id": 1052,
+    "name": "Valtinho Anastácio",
+    "reason": "Valtinho Anastácio provides another live music option beyond the big arena shows."
+   },
+   {
+    "id": 744,
+    "name": "Adam Levy Quartet",
+    "reason": "Adam Levy Quartet brings an intimate live ensemble performance for the reader."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "error": null,
+  "seconds": 86,
+  "note": "Rerun: the first try failed (ReadTimeout).",
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "This festive, family-oriented stage spectacle is an easy cultural outing to share with your parents."
+   },
+   {
+    "id": 1385,
+    "name": "Saving Radio City Music Hall: An Author Talk with Rosemary Novellino-Mearns",
+    "reason": "The author talk adds theater history and local context for an outing with your parents."
+   },
+   {
+    "id": 1104,
+    "name": "Afternoon at the MET",
+    "reason": "A museum visit centered on art is a direct match for your interests and ideal to share with your parents."
+   },
+   {
+    "id": 1048,
+    "name": "Lincoln Center 2026 Family Benefit",
+    "reason": "This family benefit offers a performing-arts outing that suits visiting with your parents."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "Hamilton provides a theater outing you can enjoy together with your parents."
+   },
+   {
+    "id": 328,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "Harry Potter and the Cursed Child offers a theatrical option to share with your parents."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "George Balanchine's The Nutcracker is a festive ballet outing suited to sharing with your parents."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The Pinkmas installation and sprinkle pool make this a playful museum outing for you and your parents."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "The origami holiday tree combines art with a museum visit, making it an appealing pick for your parents."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "This family-focused holiday fair offers a seasonal outing with your parents and free admission."
+   },
+   {
+    "id": 757,
+    "name": "Holiday Nostalgia Rides",
+    "reason": "Nostalgia rides provide a playful way to explore transportation history with your parents."
+   },
+   {
+    "id": 1318,
+    "name": "Family Art Project: Grateful for Trees Canvas Bags",
+    "reason": "The hands-on canvas-bag project gives you and your parents a creative activity to do together."
+   },
+   {
+    "id": 1319,
+    "name": "Ongoing Museum Exhibit: Voices of 1776",
+    "reason": "This museum exhibit combines history and art, making it a strong match for an outing with your parents."
+   },
+   {
+    "id": 1333,
+    "name": "Public Gallery Tour",
+    "reason": "The public gallery tour offers a guided way to experience art with your parents."
+   },
+   {
+    "id": 1335,
+    "name": "A Christmas Carol at the Merchant's House",
+    "reason": "The Christmas Carol story and museum setting make this a distinctive cultural outing with your parents."
+   },
+   {
+    "id": 1343,
+    "name": "Ongoing Outdoor Museum Exhibit: Alice's Terracotta Garden",
+    "reason": "Alice's Terracotta Garden offers an outdoor museum experience centered on art and history."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "error": null,
+  "seconds": 22,
+  "note": null,
+  "picks": [
+   {
+    "id": 743,
+    "name": "Nick Biello Quintet",
+    "reason": "A live jazz quintet directly matches your interest in jazz shows."
+   },
+   {
+    "id": 1052,
+    "name": "Valtinho Anastácio",
+    "reason": "Valtinho Anastácio’s live set adds a fitting jazz option to your concert list."
+   },
+   {
+    "id": 744,
+    "name": "Adam Levy Quartet",
+    "reason": "The Adam Levy Quartet is a solid match for your interest in jazz performances."
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "error": null,
+  "seconds": 66,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "A Christmas stage spectacle offers an easy, festive mix of family-friendly fun."
+   },
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "A live concert makes this a straightforward pick for a fun night of music."
+   },
+   {
+    "id": 1048,
+    "name": "Lincoln Center 2026 Family Benefit",
+    "reason": "A family benefit adds a celebratory event-night option to the mix."
+   },
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "A classic sporting event brings game-day excitement to the fun list."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "The holiday concert makes this an easy pick for a festive night of music."
+   },
+   {
+    "id": 1043,
+    "name": "Brooklyn Nets v. Boston Celtics (Kids Day)",
+    "reason": "Kids Day makes this matchup an easy family-friendly sports pick."
+   },
+   {
+    "id": 1224,
+    "name": "ANDREA BOCELLI \"Romanza - 30th Anniversary World Tour\"",
+    "reason": "The 30th-anniversary world tour makes this a celebratory music-night pick."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "A Broadway musical is a fun way to add theater to the itinerary."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "The Harry Potter stage story adds fantasy and drama to a fun night out."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The free sprinkle pool gives this a playful, dessert-like twist on holiday fun."
+   },
+   {
+    "id": 1286,
+    "name": "Grand Central Holiday Fair",
+    "reason": "A holiday fair offers an easy, browse-friendly way to enjoy the season."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "A holiday light show makes for a bright, visually playful seasonal outing."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "Bluey's Aussie Christmas theme gives this a playful family-event feel."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "George Balanchine's Nutcracker adds a festive ballet option to the fun lineup."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "The holiday train theme turns the outing into a playful seasonal adventure."
+   },
+   {
+    "id": 1254,
+    "name": "Macy's Thanksgiving Day Parade - Postponed",
+    "reason": "This free holiday parade offers a festive, family-focused outing without admission cost."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "error": "ReadTimeout",
+  "seconds": 120,
+  "note": "Rerun: the first try failed (ReadTimeout).",
+  "picks": []
+ },
+ {
+  "id": 9,
+  "error": null,
+  "seconds": 44,
+  "note": null,
+  "picks": [
+   {
+    "id": 908,
+    "name": "Winter Wellness Walk",
+    "reason": "This free guided winter walk fits your interest in seasonal exercise and no-cost outdoor plans."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "The free sprinkle pool adds a playful seasonal treat to the holiday pop-up."
+   },
+   {
+    "id": 1261,
+    "name": "VIP Balmain Sample Sale",
+    "reason": "This VIP Balmain sample sale directly matches your interest in exclusive fashion shopping."
+   },
+   {
+    "id": 1262,
+    "name": "VIP Margiela, Diesel & Acne Studios Sample Sale",
+    "reason": "This VIP sale featuring Margiela, Diesel, and Acne Studios matches your interest in designer shopping."
+   },
+   {
+    "id": 1264,
+    "name": "VIP Wolford Sample Sale",
+    "reason": "This VIP Wolford sample sale is a direct fit for your interest in VIP shopping."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "This free, family-focused holiday fair fits your interest in seasonal outings."
+   },
+   {
+    "id": 1039,
+    "name": "Hangar B Ranger Tour",
+    "reason": "This free ranger tour gives you a guided, no-cost look inside a hangar."
+   },
+   {
+    "id": 1057,
+    "name": "Fort Tompkins Tour",
+    "reason": "This free guided tour fits your interest in guided outings without a charge."
+   },
+   {
+    "id": 817,
+    "name": "Outdoor Skills: Fire Building",
+    "reason": "This free fire-building session fits your interest in hands-on outdoor skills."
+   },
+   {
+    "id": 811,
+    "name": "Thanksgiving Walk-it-Off at Jamaica Bay Wildlife Refuge",
+    "reason": "This free guided Thanksgiving walk combines a holiday theme with hiking and nature."
+   },
+   {
+    "id": 1058,
+    "name": "\"Ranger's Choice\" Guided Walk at Jamaica Bay Wildlife Refuge",
+    "reason": "This free guided nature walk matches your interest in no-cost outdoor activities."
+   },
+   {
+    "id": 1040,
+    "name": "How To Hibernate Walk",
+    "reason": "This free guided walk explores hibernation, matching your interest in winter nature."
+   },
+   {
+    "id": 812,
+    "name": "Victorian Crafts Workshop at Mont Sec House",
+    "reason": "This free Victorian crafts workshop offers a hands-on creative activity."
+   },
+   {
+    "id": 818,
+    "name": "Plastics and the Planet",
+    "reason": "This free parks program explores the relationship between plastics and the planet."
+   },
+   {
+    "id": 813,
+    "name": "Gather and Stitch at Fort Wadsworth",
+    "reason": "This free gathering-and-stitching session combines a social activity with hands-on crafting."
+   },
+   {
+    "id": 1111,
+    "name": "Fort Tilden Hawk Watch",
+    "reason": "This free guided hawk watch combines wildlife viewing with an outdoor tour."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "error": null,
+  "seconds": 4,
+  "note": null,
+  "picks": []
+ }
+]

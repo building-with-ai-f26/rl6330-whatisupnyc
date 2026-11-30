@@ -1,6 +1,9 @@
 import json
 from datetime import datetime, timezone
 
+from types import SimpleNamespace
+
+import anthropic
 import httpx
 import pytest
 
@@ -151,14 +154,14 @@ def test_reasoning_in_think_tags_is_ignored(conn):
 
 # AI_PRIMARY=minimax: MiniMax's own API first, OpenRouter's free model as the backup.
 def env_client(conn, monkeypatch, handler, **env):
-    for name in ("AI_PRIMARY", "MINIMAX_API_KEY", "MINIMAX_MODEL"):
+    for name in ("AI_PRIMARY", "MINIMAX_API_KEY", "MINIMAX_MODEL", "CLAUDE_API_KEY", "CLAUDE_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "free-key")
     monkeypatch.setenv("OPENROUTER_MODEL", "model:free")
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     from app.ai import client_from_env
-    return client_from_env(httpx.Client(transport=httpx.MockTransport(handler)), conn)
+    return client_from_env(httpx.Client(transport=httpx.MockTransport(handler)), conn, claude=FakeClaude())
 
 
 def answering(seen, failing=()):
@@ -196,3 +199,74 @@ def test_minimax_first_without_a_minimax_key_uses_openrouter(conn, monkeypatch):
     ai = env_client(conn, monkeypatch, answering(seen), AI_PRIMARY="minimax")
     ai.complete_json("s", "u")
     assert [url for url, _, _ in seen] == ["https://openrouter.ai/api/v1/chat/completions"]
+
+
+# AI_PRIMARY=claude: Claude Sonnet through Anthropic's own library, then MiniMax, then OpenRouter's free model.
+class FakeClaude:
+    """Stands in for anthropic.Anthropic: records each request and returns a set answer or error."""
+
+    def __init__(self, text='{"ok": true}', error=None, stop_reason="end_turn"):
+        self.calls, self.text, self.error, self.stop_reason = [], text, error, stop_reason
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self.create))
+
+    def create(self, **request):
+        self.calls.append(request)
+        if self.error:
+            raise self.error
+        return SimpleNamespace(stop_reason=self.stop_reason,
+                               content=[SimpleNamespace(type="thinking", thinking=""),
+                                        SimpleNamespace(type="text", text=self.text)])
+
+
+def claude_client(conn, fake, limit=50):
+    from app.ai import CLAUDE, Provider
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: completion('{"backup": true}')))
+    return AIClient(http, "key", "model:free", conn, daily_limit=limit, clock=lambda: NOW, claude=fake,
+                    providers=[Provider(CLAUDE, "claude-key", "claude-sonnet-5-5"),
+                               Provider(MINIMAX_URL, "paid-key", "MiniMax-M3")])
+
+
+def test_claude_first_sends_the_system_prompt_and_reader_text(conn):
+    fake = FakeClaude()
+    assert claude_client(conn, fake).complete_json("the rules", "the reader") == {"ok": True}
+    [request] = fake.calls
+    assert request["model"] == "claude-sonnet-5-5"
+    assert request["system"] == "the rules"
+    assert request["messages"] == [{"role": "user", "content": "the reader"}]
+    assert request["output_config"] == {"effort": "medium"}
+
+
+def test_claude_failing_falls_back_to_minimax(conn):
+    fake = FakeClaude(error=anthropic.AnthropicError("down"))
+    assert claude_client(conn, fake).complete_json("s", "u") == {"backup": True}
+
+
+def test_claude_refusing_falls_back_to_minimax(conn):
+    fake = FakeClaude(text="", stop_reason="refusal")
+    assert claude_client(conn, fake).complete_json("s", "u") == {"backup": True}
+
+
+def test_claude_requests_count_toward_the_daily_limit(conn):
+    fake = FakeClaude()
+    claude_client(conn, fake).complete_json("s", "u")
+    assert db.count_ai_requests_today(conn, NOW) == 1
+    with pytest.raises(AIUnavailable):
+        claude_client(conn, fake, limit=1).complete_json("s", "u")
+    assert len(fake.calls) == 1
+
+
+def test_claude_first_from_env_with_minimax_as_backup(conn, monkeypatch):
+    seen = []
+    ai = env_client(conn, monkeypatch, answering(seen), AI_PRIMARY="claude", CLAUDE_API_KEY="claude-key",
+                    MINIMAX_API_KEY="paid-key")
+    assert [(p.url, p.api_key, p.model) for p in ai.providers] == [
+        ("claude", "claude-key", "claude-sonnet-5-5"),
+        (MINIMAX_URL, "paid-key", "MiniMax-M3"),
+        ("https://openrouter.ai/api/v1/chat/completions", "free-key", "model:free"),
+    ]
+
+
+def test_claude_first_without_a_claude_key_keeps_the_old_order(conn, monkeypatch):
+    seen = []
+    ai = env_client(conn, monkeypatch, answering(seen), AI_PRIMARY="claude", MINIMAX_API_KEY="paid-key")
+    assert [p.url for p in ai.providers] == ["https://openrouter.ai/api/v1/chat/completions", MINIMAX_URL]
