@@ -7,20 +7,22 @@
   <script>document.documentElement.className += " js";</script>
   <style>
     {% include "partials/base.css" %}
-    :root { --fog: #b3b3b3; --plate: clamp(22px, 3vw, 34px); }
+    :root { --fog: #b3b3b3; --plate: clamp(19px, 2.2vw, 26px); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* The black street sign holds the whole flow. */
     .sign { padding-bottom: clamp(40px, 6vw, 72px); }
-    .js .stepping-sign { min-height: 100svh; }
+    /* The first screen holds the whole first step, with the strip of events at its foot. */
+    .js .stepping-sign { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 0; }
+    .stepping-sign > .inner { width: 100%; }
     .flow { max-width: 860px; }
     .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
     .top a { font-size: 15px; color: var(--white); }
-    .intro { margin: clamp(20px, 3.5vw, 36px) 0 0; max-width: 40ch; font-size: clamp(18px, 2vw, 22px); line-height: 1.4; color: var(--white); }
+    .intro { margin: 14px 0 0; max-width: 52ch; font-size: clamp(16px, 1.6vw, 18px); line-height: 1.4; color: #d9d9d9; }
     .message { background: var(--taxi); color: var(--black); border-radius: 4px; padding: 12px 16px; margin: 28px 0 0; max-width: 60ch; }
 
     /* Progress: three blocks, one per step. Only drawn when JavaScript runs the steps. */
-    .progress { display: none; align-items: center; gap: 14px; margin: clamp(24px, 4vw, 40px) 0 0; color: var(--fog); font-size: 15px; }
+    .progress { display: none; align-items: center; gap: 14px; margin: clamp(14px, 2.5vw, 24px) 0 0; color: var(--fog); font-size: 15px; }
     .js .stepping .progress { display: flex; }
     .progress ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
     .progress li { width: clamp(22px, 4vw, 36px); height: 6px; border-radius: 1px; background: #3a3a3a; transition: background-color 200ms; }
@@ -34,18 +36,21 @@
     @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 
     .ask { display: block; padding: 0; margin: clamp(18px, 3vw, 32px) 0 clamp(14px, 2vw, 22px); font-weight: 500; font-size: clamp(34px, 6.4vw, 80px); line-height: 1; letter-spacing: -0.035em; max-width: 14ch; }
-    .step:first-of-type .ask { font-size: clamp(40px, 7.6vw, 96px); }
+    .step[data-name="interests"] .ask { font-size: clamp(34px, 5vw, 60px); margin: 12px 0 14px; }
     .note { margin: -8px 0 18px; color: var(--fog); max-width: 46ch; }
 
     /* White plates on the black sign: the fields readers type into. */
     .plate { display: block; width: 100%; background: var(--white); color: var(--black); border: 0; border-radius: 4px; padding: 16px 20px; font: 400 var(--plate)/1.25 Archivo, Helvetica, Arial, sans-serif; }
     .plate::placeholder { color: var(--steel); }
     textarea.plate { min-height: 3.8em; resize: vertical; }
+    .stepping-sign textarea.plate { min-height: 0; height: 2.8em; padding: 12px 16px; }
+    @media (max-width: 600px) { .stepping-sign textarea.plate { height: 3.9em; } }
     .plate[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--taxi); }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chips button { background: transparent; color: var(--white); border: 1px solid #5a5a5a; border-radius: 999px; padding: 8px 14px; font-size: 15px; font-weight: 400; transition: background-color 120ms, color 120ms, border-color 120ms, transform 120ms var(--press); }
     .chips button:hover { border-color: var(--white); }
+    .stepping-sign .chips button { padding: 6px 12px; font-size: 14px; }
     .chips button[aria-pressed="true"] { background: var(--white); color: var(--black); border-color: var(--white); }
     html:not(.js) .chips { display: none; }
 
@@ -55,7 +60,7 @@
     .plate + .note { margin: 10px 0 0; }
     .every { display: inline-block; margin: 0 0 12px; background: transparent; color: var(--white); border: 1px solid var(--white); border-radius: 4px; padding: 10px 18px; font-weight: 500; }
     .every[aria-pressed="true"] { background: var(--taxi); border-color: var(--taxi); color: var(--black); }
-    .chips-note { margin: 12px 0 0; }
+    .chips-note { margin: 10px 0 0; font-size: 15px; }
     html:not(.js) .chips-note, html:not(.js) .every { display: none; }
     .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 640px; }
     .days label { position: relative; }
@@ -67,7 +72,7 @@
     .oops { min-height: 1.5em; margin: 12px 0 0; color: var(--taxi); font-weight: 500; }
     .oops:empty { min-height: 0; margin: 0; }
 
-    .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
     .js .stepping .nav { display: flex; }
     .nav .next, .nav .skip, .nav .back, .nav .enter { display: none; }
     .js .stepping .nav .next, .js .stepping .nav .skip, .js .stepping .nav .back, .js .stepping .nav .enter { display: inline-block; }
@@ -79,25 +84,34 @@
     .nav .back:hover, .nav .skip:hover { color: var(--taxi); }
     @media (pointer: coarse) { .js .stepping .nav .enter { display: none; } }
 
-    /* Quieter, below the flow. */
-    main { padding: clamp(32px, 5vw, 56px) var(--gutter) 72px; }
-    main :focus-visible { outline-color: var(--black); }
-    .extra { border-top: 4px solid var(--black); padding-top: 14px; max-width: 640px; }
-    .extra summary { cursor: pointer; font-size: 19px; font-weight: 500; }
-    .extra summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .extra p { color: var(--ink); max-width: 46ch; margin: 12px 0 0; }
-    .extra .message { margin: 0 0 16px; }
     .field { display: block; font-weight: 500; font-size: 15px; margin: 16px 0 6px; }
-    .extra input, .extra textarea { width: 100%; border: 1px solid var(--black); border-radius: 4px; padding: 11px 12px; font: inherit; background: var(--white); }
-    .extra button { margin-top: 18px; }
-    .extra button[disabled] { opacity: 0.6; cursor: progress; }
-    .added { margin: 16px 0 0; padding: 0; list-style: none; }
-    .added li { padding: 8px 0; border-top: 1px solid #d6d6d6; overflow-wrap: anywhere; }
-    .added li::before { content: "Added: "; font-weight: 500; }
+
+    /* The strip: upcoming events sliding right to left, full width at the foot of the sign. Each card is a
+       button that adds the event to the new reader's list. It needs JavaScript, like the steps. */
+    .ticker { margin: auto calc(-1 * var(--gutter)) 0; padding: 22px 0 16px; overflow: hidden; }
+    html:not(.js) .ticker { display: none; }
+    .tk-track { display: flex; gap: 12px; width: max-content; list-style: none; margin: 0; padding: 0; animation: tk 140s linear infinite; }
+    .ticker:hover .tk-track, .ticker:focus-within .tk-track { animation-play-state: paused; }
+    /* The list is there twice, so moving it by half (and half a gap) starts it over without a jump. */
+    @keyframes tk { to { transform: translateX(calc(-50% - 6px)); } }
+    .tk-card { display: flex; gap: 10px; align-items: center; width: 270px; background: #161616; border-radius: 4px; padding: 8px; color: var(--white); font: inherit; text-align: left; border: 0; cursor: pointer; transition: background-color 120ms; }
+    .tk-card[aria-pressed="false"]:hover { background: #262626; }
+    .tk-card[aria-pressed="true"] { background: var(--taxi); color: var(--black); }
+    .tk-card img { width: 60px; height: 60px; object-fit: cover; border-radius: 3px; flex: none; background: #2a2a2a; }
+    .tk-text { display: flex; flex-direction: column; min-width: 0; }
+    .tk-when { font-size: 13px; color: var(--taxi); font-weight: 600; }
+    .tk-name { font-size: 15px; font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .tk-venue { font-size: 13px; color: #9a9a9a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tk-added { display: none; font-size: 13px; font-weight: 600; color: var(--black); }
+    .tk-card[aria-pressed="true"] .tk-when, .tk-card[aria-pressed="true"] .tk-venue { display: none; }
+    .tk-card[aria-pressed="true"] .tk-added { display: block; }
 
     /* Shown while the AI picks the list, which can take up to a minute. */
     @media (prefers-reduced-motion: reduce) {
       .js .stepping .step.current { animation: none; }
+      /* A still row to swipe, without the copy that makes the loop. */
+      .tk-track { animation: none; width: auto; overflow-x: auto; padding: 0 var(--gutter); }
+      .tk-track [aria-hidden="true"] { display: none; }
     }
   </style>
 </head>
@@ -121,14 +135,16 @@
         <div class="step current" data-name="interests">
           <p class="intro">whatisupnyc sends you a short list of NYC events picked for what you like, on the days you choose. Every event is checked first, so each one has a real date, venue and link.</p>
           <label class="ask" for="interests">What kind of events do you like?</label>
-          <textarea id="interests" class="plate" name="interests" rows="3" required aria-describedby="interests-note interests-oops" placeholder="Late jazz, free museum nights, weird comedy">{{ form.interests }}</textarea>
-          <p class="note chips-note" id="interests-note">Tap any that fit to add them, or write your own.</p>
+          <textarea id="interests" class="plate" name="interests" rows="2" required aria-describedby="interests-note interests-oops" placeholder="Late jazz, free museum nights, weird comedy">{{ form.interests }}</textarea>
+          <p class="note chips-note" id="interests-note">Tap any that fit, write your own, or tap an event below.</p>
           <div class="chips" role="group" aria-label="Quick picks">
             {% for label, text in templates.items() %}
             <button type="button" data-text="{{ text }}" aria-pressed="false">{{ label }}</button>
             {% endfor %}
           </div>
           <p class="oops" id="interests-oops" role="alert"></p>
+          {#- One hidden field per event tapped in the strip; the script adds and removes them. #}
+          <div id="tapped">{% for event_id in form.event_ids %}<input type="hidden" name="event_ids" value="{{ event_id }}">{% endfor %}</div>
           <div class="nav">
             <button type="button" class="next">Continue</button>
             <span class="enter">or press Enter</span>
@@ -174,24 +190,19 @@
         </div>
       </form>
     </div>
+    {% if strip %}
+    <aside class="ticker" aria-label="Events coming up in NYC. Tap one to add it to your list.">
+      <ul class="tk-track" style="animation-duration: {{ strip | length * 7 }}s">
+        {%- for copy in [false, true] %}{% for item in strip %}
+        <li{% if copy %} aria-hidden="true"{% endif %}><button type="button" class="tk-card" data-id="{{ item.id }}" aria-pressed="{{ 'true' if item.id in form.event_ids else 'false' }}"{% if copy %} tabindex="-1"{% endif %}>
+          <img src="{{ item.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" width="60" height="60">
+          <span class="tk-text"><span class="tk-when">{{ item.plate }}</span><span class="tk-name">{{ item.name }}</span><span class="tk-venue">{{ item.venue }}</span><span class="tk-added">Added to your list</span></span>
+        </button></li>
+        {%- endfor %}{% endfor %}
+      </ul>
+    </aside>
+    {% endif %}
   </header>
-  <main>
-    <div class="inner">
-      <details id="add" class="extra"{% if paste_message %} open{% endif %}>
-        <summary>Saw an event on social media? Add it</summary>
-        <p>Paste the post, and we'll look for the event on a page we can check. Add as many as you like; your answers above stay put.</p>
-        <form id="paste" method="post" action="/paste#add">
-          <p class="message" role="status"{% if not paste_message %} hidden{% endif %}>{{ paste_message }}</p>
-          <label class="field" for="link">Link to the post</label>
-          <input id="link" name="link" type="url" required>
-          <label class="field" for="caption">Caption, or the event's name, date, and venue</label>
-          <textarea id="caption" name="caption" rows="3" required></textarea>
-          <button class="dark" type="submit">Add this event</button>
-          <ul class="added" aria-label="Posts you added"></ul>
-        </form>
-      </details>
-    </div>
-  </main>
   {% set making_title = "Making your list…" %}
   {% set making_text = "We're picking events for you from everything we've checked. This can take up to a minute." %}
   {% include "partials/making.html" %}
@@ -199,6 +210,7 @@
     (function () {
       var form = document.getElementById("make");
       var box = document.getElementById("interests");
+      var tapped = document.getElementById("tapped");
       var steps = Array.prototype.slice.call(form.querySelectorAll(".step"));
       var blocks = form.querySelectorAll(".progress li");
       var count = form.querySelector(".progress .count");
@@ -214,7 +226,8 @@
 
       var checks = {
         interests: function () {
-          return box.value.trim() ? [] : [[box, "Tell us a little about what you like, even a few words."]];
+          if (box.value.trim() || tapped.querySelector("input")) return [];
+          return [[box, "Tell us a little about what you like, or tap an event below."]];
         },
         when: function () {
           return form.querySelector("input[name=days]:checked") ? [] : [[null, "Pick at least one day."]];
@@ -324,31 +337,27 @@
       // Coming back with the browser's Back button shows the form again, not the loading screen.
       window.addEventListener("pageshow", function () { document.getElementById("making").hidden = true; });
 
-      // Pasted posts are sent in the background, so the reader keeps their place and can add more.
-      var paste = document.getElementById("paste");
-      var pasteNote = paste.querySelector(".message");
-      paste.addEventListener("submit", function (event) {
-        if (!window.fetch) return;
-        event.preventDefault();
-        var button = paste.querySelector("button");
-        var link = paste.elements.link.value.trim();
-        button.disabled = true;
-        button.textContent = "Adding…";
-        fetch("/paste", { method: "POST", body: new FormData(paste), headers: { Accept: "application/json" } })
-          .then(function (response) { return response.json(); })
-          .then(function (reply) {
-            pasteNote.textContent = reply.message;
-            pasteNote.hidden = false;
-            if (!reply.added) return;
-            var item = document.createElement("li");
-            item.textContent = link;
-            paste.querySelector(".added").appendChild(item);
-            paste.reset();
-            paste.elements.link.focus();
-            track("post_pasted", {});
-          })
-          .catch(function () { paste.submit(); })
-          .then(function () { button.disabled = false; button.textContent = "Add this event"; });
+      // Tapping a card in the strip adds its event to the form, and tapping again takes it off.
+      // Both copies of a card (the loop shows each event twice) change together.
+      document.querySelectorAll(".tk-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+          var id = card.dataset.id, on = card.getAttribute("aria-pressed") !== "true";
+          document.querySelectorAll('.tk-card[data-id="' + id + '"]').forEach(function (c) {
+            c.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          var input = tapped.querySelector('input[value="' + id + '"]');
+          if (on && !input) {
+            input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "event_ids";
+            input.value = id;
+            tapped.appendChild(input);
+          } else if (!on && input) {
+            input.remove();
+          }
+          if (document.getElementById("interests-oops").textContent) problem(steps[0]);
+          track("strip_event_tapped", { added: on });
+        });
       });
 
       if (!stepping) return;

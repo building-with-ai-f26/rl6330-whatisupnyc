@@ -33,6 +33,8 @@ OFFICIAL_FEED_POINTS = {
     "wp:casaitaliananyu.org": 10,
     "wp:hunter.cuny.edu": 10,
 }
+# Campus listings name the place a student group meets or visits, not who runs the event.
+CAMPUS_FEEDS = {"nyu_engage", "wp:casaitaliananyu.org", "wp:hunter.cuny.edu"}
 # Each feed after the first that lists the same event. No limit for now.
 POINTS_PER_EXTRA_FEED = 10
 POINTS_PER_COVERAGE_DOMAIN = 10
@@ -87,10 +89,9 @@ class Reputable:
 
     def match(self, event: CandidateEvent) -> Entry | None:
         # Aliases like "The Garden" are too generic to trust inside an event's own name.
-        fields = normalize(f"{event.organizer or ''} | {event.venue}")
         name = normalize(event.name)
         for entry in self.entries:
-            if normalize(entry.name) in name or any(normalize(n) in fields for n in entry.names()):
+            if normalize(entry.name) in name or runs_or_hosts(entry, event):
                 return entry
         return None
 
@@ -101,13 +102,20 @@ class Reputable:
         return next((entry for entry in self.entries if normalize(entry.name) in name), None)
 
 
+def runs_or_hosts(entry: Entry, event: CandidateEvent) -> bool:
+    fields = normalize(f"{event.organizer or ''} | {event.venue}")
+    return any(normalize(n) in fields for n in entry.names())
+
+
 def load_reputable(path: str = "data/reputable.json") -> Reputable:
     with open(path) as f:
         return Reputable([Entry(e["name"], e["aliases"], e["official_domain"]) for e in json.load(f)])
 
 
 def brand_confirmed(event: CandidateEvent, entry: Entry, coverage_pages: list[PageResult]) -> bool:
-    if event.source_type == "api":
+    # A feed's venue or organizer field is trusted. A brand only in the title (a talk about
+    # Radio City) or a campus listing's venue (a club trip to the Met) must be confirmed below.
+    if event.source_type == "api" and event.source not in CAMPUS_FEEDS and runs_or_hosts(entry, event):
         return True
     domain = domain_of(event.url)
     if domain == entry.official_domain or domain.endswith(f".{entry.official_domain}"):
