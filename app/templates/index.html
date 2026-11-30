@@ -383,19 +383,23 @@
         var SPEED = 0.04, WAIT = 2000; // pixels per millisecond; pause after a person moves it
         var pos = scroller.scrollLeft, set = pos, hovering = false, resumeAt = 0, last = null;
         function copyWidth() { return scroller.scrollWidth / 2; }
+        // The row can't scroll before its start, and a swipe there reports no scroll at all. So it starts on
+        // the second copy (it looks the same) and stays between half a copy and one and a half copies in,
+        // leaving room to swipe either way.
         function wrap() {
           var w = copyWidth();
           if (still || !w) return;
-          if (scroller.scrollLeft >= w) scroller.scrollLeft -= w;
-          else if (scroller.scrollLeft <= 0) scroller.scrollLeft += w;
+          if (scroller.scrollLeft >= copyWidth() * 1.5) scroller.scrollLeft -= w;
+          else if (scroller.scrollLeft < copyWidth() * 0.5) scroller.scrollLeft += w;
           pos = set = scroller.scrollLeft;
         }
+        if (!still) { scroller.scrollLeft = copyWidth(); pos = set = scroller.scrollLeft; }
         function frame(t) {
           if (last !== null) {
             if (Math.abs(scroller.scrollLeft - set) > 2) { pos = scroller.scrollLeft; resumeAt = t + WAIT; }
             if (!hovering && !dragging && t >= resumeAt) {
               pos += (t - last) * SPEED;
-              if (pos >= copyWidth()) pos -= copyWidth();
+              if (pos >= copyWidth() * 1.5) pos -= copyWidth();
               scroller.scrollLeft = pos;
             }
             set = scroller.scrollLeft;
