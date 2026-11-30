@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from app import db
@@ -241,7 +242,7 @@ def test_more_like_these_from_the_page_says_where_the_new_list_is(conn, sites):
 def test_the_page_updates_buttons_in_place_and_says_when_the_list_is_opening(conn, sites):
     client, ai, ids = ready(conn, sites)
     html = client.get("/newsletter").text
-    assert f'action="/events/{ids["Jazz Night"]}/save" data-inplace' in html
+    assert f'action="/events/{ids["Jazz Night"]}/like" data-inplace' in html
     assert "Opening your list" in html
 
 
@@ -285,3 +286,36 @@ def test_a_new_list_starts_with_nothing_liked_or_to_rate(conn, sites):
     html = open_list(client, f"/newsletter?list={sport}").text
     assert 'id="rate"' in html and f'id="saved-{jazz}"' not in html and f'id="rate-{jazz}"' not in html
     assert f'id="rate-{jazz}"' in rate_section(open_list(client).text)
+
+
+def test_buttons_post_to_the_list_being_viewed(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    client.post("/lists/new", data={"title": "Sport", "interests": "games", "days": ["Monday"], "send_hour": "9"})
+    first, sport = lists_of(conn, client)
+    html = open_list(client, f"/newsletter?list={sport}").text
+    some = re.search(r'action="/events/(\d+)/like\?list=(\d+)"', html)
+    assert some and some.group(2) == str(sport)
+    assert f'/going?list={sport}"' in html
+    assert 'action="/events/' not in re.sub(r'action="/events/\d+/\w+\?list=\d+"', "", html)
+
+
+def test_rate_rows_have_didnt_go(conn, sites):
+    clock = Clock()
+    client, ai, ids = ready(conn, sites, clock)
+    jazz = ids["Jazz Night"]
+    client.post(f"/events/{jazz}/going")
+    clock.now = NOW + timedelta(days=4)
+    html = open_list(client).text
+    row = html[html.index(f'id="rate-{jazz}"'):]
+    row = row[:row.index("</li>")]
+    assert f'action="/events/{jazz}/didntgo"' in row and "Didn't go</button>" in row
+
+
+def test_liked_section_and_rename_link(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    client.post(f"/events/{ids['Jazz Night']}/like")
+    html = client.get("/newsletter").text
+    assert '<h2 id="saved-title" tabindex="-1">Liked</h2>' in html
+    assert 'href="#saved">Liked (1)</a>' in html
+    assert '<a class="rename" href="/preferences#title">Rename</a>' in html
+    assert "Save for later" not in html

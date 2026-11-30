@@ -173,7 +173,8 @@ def test_the_same_show_on_another_night_is_not_added(conn, sites):
     client.post("/newsletter/more", data={"event_ids": [hamlet]})
     html = client.get("/newsletter").text
     # One pick card for Hamlet (each card also carries its name in its hidden saved card).
-    assert html.count('data-name="Hamlet"><button class="plain toggle"') == 1
+    import re
+    assert len(re.findall(r'data-toggle="like" data-id="\d+" data-name="Hamlet"><button', html)) == 1
 
 
 def test_show_more_during_a_slow_more_like_these_stays_shown(conn, sites):

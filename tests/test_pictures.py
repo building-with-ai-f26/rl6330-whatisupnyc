@@ -127,7 +127,9 @@ def test_a_list_never_shows_both_copies(conn, sites):
     client = client_for(conn, sites, ChoosingAI(how_many=5))
     signed_in_ana(client)
     html = open_list(client).text
-    cards = sum(html.count(f'data-name="{escape(name)}"><button class="plain toggle"') for name in pictures(conn))
+    import re
+    cards = sum(len(re.findall(f'data-toggle="like" data-id="\\d+" data-name="{re.escape(str(escape(name)))}"><button', html))
+                for name in pictures(conn))
     assert cards == 1
 
 

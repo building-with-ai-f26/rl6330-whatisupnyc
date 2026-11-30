@@ -57,7 +57,7 @@
     .when-group { margin: 40px 0 16px; }
     #picks > .when-group:first-child { margin-top: 24px; }
     .toggle[aria-pressed="true"] { background: var(--taxi); box-shadow: inset 0 0 0 1px var(--taxi); }
-    .toggle[aria-pressed="true"]::before { content: ""; display: inline-block; width: 0.7em; height: 0.4em; margin: 0 8px 0.2em 0; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+    .lists a.rename { border: 0; padding: 8px 4px; font-weight: 500; text-decoration: underline; }
     /* Ticking a card for "More like these" is choosing, not acting, so it sits on its own line. */
     .flyer .pick { margin-top: 12px; padding-top: 12px; border-top: 1px solid #d6d6d2; font-size: 15px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; display: flex; gap: 16px; align-items: center; max-width: calc(100% - 32px); background: var(--black); color: var(--white); padding: 12px 16px; border-radius: 4px; font-size: 15px; }
@@ -87,16 +87,17 @@
       <nav class="lists" aria-label="Your lists">
         {% for id, title in lists %}<a href="/newsletter{% if not loop.first %}?list={{ id }}{% endif %}"{% if id == list_id %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
         {% if can_add_list %}<a class="add" href="/lists/new">+ Add a list</a>{% endif %}
+        <a class="rename" href="/preferences{{ list_query }}#title">Rename</a>
       </nav>
       {% endif %}
       <h1>Your list for {{ list_day }}</h1>
-      <p class="for">For {{ subscriber.name }}. Save what you like, share it with friends, or tick a few and ask for more like them.</p>
+      <p class="for">For {{ subscriber.name }}. Like what catches your eye, mark what you're going to, or tick a few and ask for more like them.</p>
       {% if banner %}<p class="notice" role="status">{{ banner }}</p>{% endif %}
       {% if error %}<p class="notice" role="status">{{ error }}</p>{% endif %}
 
       <nav class="jump" aria-label="On this page">
         <a href="#picks">Picks ({{ pick_count }})</a>
-        <a data-count="saved" href="#saved">Saved ({{ saved|length }})</a>
+        <a data-count="saved" href="#saved">Liked ({{ saved|length }})</a>
         <a href="#rate">To rate ({{ to_rate|length }})</a>
       </nav>
 
@@ -110,6 +111,7 @@
       <div class="grid"{{ later|safe }}>
         {% for item in cards %}
         {% set saved_now = item.id in saved_ids %}
+        {% set going_now = item.id in going_ids %}
         <article class="flyer" id="event-{{ item.id }}"{% if item.extra %} data-extra hidden{% endif %}>
           <div class="picture">
             {% if item.image %}<img src="{{ item.image }}" alt="" onerror="this.remove()" loading="lazy" referrerpolicy="no-referrer">{% endif %}
@@ -119,7 +121,8 @@
           <p class="where">{{ item.when }} · {{ item.venue }}</p>
           {% if item.reason %}<p class="why">{{ item.reason }}</p>{% endif %}
           <div class="tools">
-            <form method="post" action="/events/{{ item.id }}/{{ 'unsave' if saved_now else 'save' }}" data-inplace data-toggle data-id="{{ item.id }}" data-name="{{ item.name }}"><button class="plain toggle" type="submit" aria-pressed="{{ 'true' if saved_now else 'false' }}">Save for later</button></form>
+            <form method="post" action="/events/{{ item.id }}/{{ 'unlike' if saved_now else 'like' }}{{ list_query }}" data-inplace data-toggle="like" data-id="{{ item.id }}" data-name="{{ item.name }}"><button class="plain toggle" type="submit" aria-pressed="{{ 'true' if saved_now else 'false' }}"><span aria-hidden="true">♥</span> Like</button></form>
+            {% if not item.over %}<form method="post" action="/events/{{ item.id }}/{{ 'notgoing' if going_now else 'going' }}{{ list_query }}" data-inplace data-toggle="going" data-id="{{ item.id }}" data-name="{{ item.name }}"><button class="plain toggle" type="submit" aria-pressed="{{ 'true' if going_now else 'false' }}"><span aria-hidden="true">✓</span> Going</button></form>{% endif %}
             <a class="share" href="/e/{{ item.id }}" data-share-url="{{ share_base }}/e/{{ item.id }}" data-share-title="{{ item.name }}">Share</a>
           </div>
           <label class="pick"><input type="checkbox" name="event_ids" value="{{ item.id }}" form="more"> More like this</label>
@@ -139,11 +142,11 @@
       </div>
 
       <section id="saved" aria-labelledby="saved-title">
-        <h2 id="saved-title" tabindex="-1">Saved for later</h2>
+        <h2 id="saved-title" tabindex="-1">Liked</h2>
         <div class="grid" id="saved-grid"{% if not saved %} hidden{% endif %}>
           {% for item in saved %}{% include "partials/saved_card.html" %}{% endfor %}
         </div>
-        <p class="empty" id="saved-empty"{% if saved %} hidden{% endif %}>Nothing saved yet. Tap "Save for later" on an event, and your next lists will lean toward events like it.</p>
+        <p class="empty" id="saved-empty"{% if saved %} hidden{% endif %}>Nothing liked yet. Tap "Like" on an event, or "Going" on one you plan to go to, and this list's next picks will lean toward events like them.</p>
       </section>
 
       <section id="rate" class="rated" aria-labelledby="rate-title">
@@ -153,16 +156,17 @@
           {% for item in to_rate %}
           <li id="rate-{{ item.id }}">
             <div><div class="name">{{ item.name }}</div><div class="when">{{ item.when }} · {{ item.venue }}</div></div>
-            <form class="stars" method="post" action="/events/{{ item.id }}/rate" data-inplace>
+            <form class="stars" method="post" action="/events/{{ item.id }}/rate{{ list_query }}" data-inplace>
               {% for n in range(1, 6) %}
               <button type="submit" name="rating" value="{{ n }}" aria-label="Rate {{ n }} out of 5" aria-pressed="{{ 'true' if ratings.get(item.id) == n else 'false' }}">{{ n }}</button>
               {% endfor %}
             </form>
+            <form method="post" action="/events/{{ item.id }}/didntgo{{ list_query }}" data-inplace data-skip data-name="{{ item.name }}"><button class="plain" type="submit">Didn't go</button></form>
           </li>
           {% endfor %}
         </ul>
         {% else %}
-        <p class="empty">Events from your lists show up here once they've happened. Rate the ones you went to, and we'll pick more of what you loved.</p>
+        <p class="empty">Tap "Going" on an event you plan to go to. Once it's happened, it shows up here to rate, and we'll pick more of what you loved.</p>
         {% endif %}
       </section>
     </div>
@@ -244,19 +248,21 @@
           .then(function (response) { return response.ok; });
       }
 
-      // "Saved for later" follows the Save buttons at once, using the card each pick carries.
+      // "Liked" follows the Like buttons at once, using the card each pick carries.
+      var LIST = "{{ list_query }}";
       var savedGrid = document.getElementById("saved-grid"), savedEmpty = document.getElementById("saved-empty");
       var savedLink = document.querySelector('[data-count="saved"]');
       function refreshSaved() {
         var count = savedGrid.querySelectorAll(".flyer:not([hidden])").length;
         savedGrid.hidden = count === 0;
         savedEmpty.hidden = count > 0;
-        savedLink.textContent = "Saved (" + count + ")";
+        savedLink.textContent = "Liked (" + count + ")";
       }
-      function setToggle(id, on) {
-        var form = document.querySelector('form[data-toggle][data-id="' + id + '"]');
+      function setToggle(id, kind, on) {
+        var form = document.querySelector('form[data-toggle="' + kind + '"][data-id="' + id + '"]');
         if (!form) return;
-        form.action = "/events/" + id + (on ? "/unsave" : "/save");
+        var path = kind === "like" ? (on ? "unlike" : "like") : (on ? "notgoing" : "going");
+        form.action = "/events/" + id + "/" + path + LIST;
         form.querySelector("button").setAttribute("aria-pressed", String(on));
       }
       function showSaved(id) {
@@ -286,32 +292,40 @@
         send(form, submitter).then(function (answer) {
           buttons.forEach(function (b) { b.disabled = false; });
           if (!answer) return;
-          if ("rating" in answer) {
+          if (form.hasAttribute("data-skip")) {
+            var row = form.closest("li"), list = row.parentNode;
+            row.remove();
+            say("Removed " + name + " from your ratings.");
+            if (!list.children.length) list.hidden = true;
+            document.querySelector('a[href="#rate"]').textContent = "To rate (" + list.children.length + ")";
+          } else if ("rating" in answer) {
             buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.value === String(answer.rating))); });
             say("Rated " + answer.rating + " out of 5.");
           } else if (form.hasAttribute("data-remove")) {
             var card = form.closest(".flyer");
             card.hidden = true;
             refreshSaved();
-            setToggle(id, false);
-            say("Removed " + name + ".", {
+            setToggle(id, "like", false);
+            say("Removed " + name + " from liked.", {
               run: function () {
-                post("/events/" + id + "/save").then(function (ok) {
-                  if (!ok) { card.remove(); refreshSaved(); say("Couldn't undo. Save " + name + " again from your list."); return; }
+                post("/events/" + id + "/like" + LIST).then(function (ok) {
+                  if (!ok) { card.remove(); refreshSaved(); say("Couldn't undo. Like " + name + " again from your list."); return; }
                   card.hidden = false;
                   refreshSaved();
-                  setToggle(id, true);
-                  say("Saved " + name + " again.");
+                  setToggle(id, "like", true);
+                  say("Liked " + name + " again.");
                   var removeButton = card.querySelector("button");
                   if (removeButton) removeButton.focus();
-                }).catch(function () { card.remove(); refreshSaved(); say("Couldn't undo. Save " + name + " again from your list."); });
+                }).catch(function () { card.remove(); refreshSaved(); say("Couldn't undo. Like " + name + " again from your list."); });
               },
               expire: function () { if (card.hidden) card.remove(); }
             });
           } else {
-            setToggle(id, answer.saved);
-            if (answer.saved) { showSaved(id); say("Saved " + name + " for later."); }
-            else { dropSaved(id); say("Removed " + name + " from saved."); }
+            var kind = form.dataset.toggle;
+            setToggle(id, kind, answer.on);
+            if (kind === "going") say(answer.on ? "Going to " + name + ". Rate it here once it's happened." : "Not going to " + name + ".");
+            else if (answer.on) { showSaved(id); say("Liked " + name + "."); }
+            else { dropSaved(id); say("Removed " + name + " from liked."); }
           }
         }).catch(function () {
           // No answer: post the form the ordinary way, with the pressed button's value.

@@ -419,7 +419,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         went = sorted((events[i] for i in going_ids if i in events and events[i].event.is_over(now)),
                       key=lambda e: e.event.start, reverse=True)[:12]
         base = str(request.base_url).rstrip("/")
-        groups = [(title, [{**card(p.event, p.reason, now), "extra": p.extra} for p in group])
+        groups = [(title, [{**card(p.event, p.reason, now), "extra": p.extra, "over": p.event.event.is_over(now)}
+                           for p in group])
                   for title, group in dashboard_groups(picks, now)]
         html = page(
             "dashboard.html",
