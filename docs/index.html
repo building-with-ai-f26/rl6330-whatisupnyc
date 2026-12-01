@@ -386,6 +386,24 @@
       <p class="meta">Build on at least two separate days each week outside class, including the November 3 break. Push commits and log actual progress, failures, PRD changes, costs, and hours here.</p>
 
       <div class="log-entry">
+        <h3>After Build 4 · The list page and sharing (Nov 29 – Dec 1)</h3>
+        <ul>
+          <li><strong>What shipped (start page):</strong> A moving strip of well-known upcoming events at the bottom of the start page. A visitor can tap events in it to say what they like before typing anything, and the tapped events start their first list.</li>
+          <li><strong>What shipped (list page):</strong> "Save for later" became <strong>Like</strong>, and a new <strong>Going</strong> button marks events a reader plans to attend. Both guide that list's next picks. "Rate what you went to" now shows only events marked Going that have happened, with a "Didn't go" button, instead of every past event. Likes, Going and ratings belong to each list, so a new list starts empty. Like and Going now change the moment they're tapped and save in the background. Before, a tap took about a second with nothing changing on screen, because the server in Asia talks to a database in the US four times per tap. "More like this" was removed because Like does the same job. A list can now be renamed right on its page, and renaming no longer makes a new list or spends an AI request.</li>
+          <li><strong>What shipped (sharing):</strong> The page a shared link opens now shows the event's photo with the name and date set on it, a map link, Add to calendar, Share, and more upcoming events, with a button to make your own list. Link previews in iMessage and WhatsApp show a picture made for sharing: the photo, a yellow date plate, the name, the venue and the whatisupnyc logo. The server draws it once with Pillow and keeps it. It fetches photos only over https from public addresses, and refuses huge files.</li>
+          <li><strong>What broke / changed in PRD:</strong>
+            <ul>
+              <li>PostHog showed a reader tapping Like and "More like this" and seeing nothing happen, which is how the slow buttons were found.</li>
+              <li>A shared link opened as raw error code: the phone's share sheet glued the message onto the end of the link. Links like that now open the event, and Share sends only the name and the link.</li>
+              <li>Renaming a list on the Preferences page quietly made a whole new list.</li>
+              <li>The first preview picture was a 1.3 MB PNG, over WhatsApp's roughly 300 KB limit; it's now a JPEG of about 180 KB.</li>
+              <li>An automated security review of the preview code found that event text could add lines to the calendar file and that a small file could hold a huge picture; both fixed.</li>
+              <li>SECURITY.md and the economics section now state Claude's $50 monthly spending cap, with a PostHog screenshot from the live site.</li>
+            </ul></li>
+        </ul>
+      </div>
+
+      <div class="log-entry">
         <h3>Build 4 · Test & Improve, Track A: Output Quality (Due Nov 30)</h3>
         <ul>
           <li><strong>What shipped:</strong> An output-quality eval: a four-rule rubric, 10 test readers (5 normal, 3 messy, 2 adversarial) and a script that runs them all on a frozen copy of 664 checked events, so the before and after rounds see exactly the same events (<a href="#evals">results above</a>). A rewritten picking prompt: decide what kind of event the reader wants, put well-known events of that kind first, write reasons from the event's own details, and fall back to the city's best when the request is vague or hostile. Claude Sonnet 5.5 is now the AI model on whatisupnyc.com (deployed Nov 29), with MiniMax and the free OpenRouter model as backups; a list takes 2 to 7 seconds instead of one to two minutes. Scores on readers 1–7 went from 13/21 to 16/21 on well-known first and from 26/56 to 41/56 on fit and hooks, and bad input went from 1/5 to 5/5 handled.</li>
