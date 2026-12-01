@@ -45,4 +45,4 @@ def test_share_page_without_a_photo_is_plain(conn, sites):
     html = client.get(f"/e/{event_id}").text
     # The page and its preview card are plain black instead: the stand-in pictures carry words of their own.
     assert '<section class="hero no-photo">' in html
-    assert client.get(f"/e/{event_id}/preview.png").headers["content-type"] == "image/png"
+    assert client.get(f"/e/{event_id}/preview.jpg").headers["content-type"] == "image/jpeg"

@@ -788,7 +788,7 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         more = [card(other, now=now) for other in strip.events(d.conn, now) if other.id != event.id][:6]
         return HTMLResponse(page(
             "event.html", item=item, more=more, page_url=f"{base}/e/{event.id}",
-            preview_image=f"{base}/e/{event.id}/preview.png",
+            preview_image=f"{base}/e/{event.id}/preview.jpg",
             map_url="https://www.google.com/maps/search/?api=1&query=" + quote_plus(place) if event.event.venue else "",
         ))
 
@@ -802,7 +802,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         headers = {"Content-Disposition": f'attachment; filename="whatisupnyc-{event.id}.ics"'}
         return Response(text, media_type="text/calendar; charset=utf-8", headers=headers)
 
-    @app.get("/e/{event_id}/preview.png")
+    @app.get("/e/{event_id}/preview.jpg")
+    @app.get("/e/{event_id}/preview.png")  # the first address, which chat apps may still ask for
     def shared_event_preview(event_id: str):
         """The picture link previews (iMessage, WhatsApp, …) show for a shared event."""
         event = shared(event_id)
@@ -811,7 +812,7 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         d = get_deps()
         item = card(event, now=d.clock())
         picture = share_card.preview(event.id, item, d.http)
-        return Response(picture, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+        return Response(picture, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/newsletter/{token}", response_class=HTMLResponse)
     def old_newsletter_link(token: str):
