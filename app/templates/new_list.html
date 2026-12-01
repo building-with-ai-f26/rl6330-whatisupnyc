@@ -1,6 +1,6 @@
 {% extends "partials/account_page.html" %}
 {% block title %}Add a list{% endblock %}
-{% block header_link %}<a href="/newsletter">Back to my list</a>{% endblock %}
+{% block header_link %}<a href="/newsletter" data-opening>Back to my list</a>{% endblock %}
 {% block content %}
 <h2>Add a list</h2>
 <p>A separate list for something else you like, such as music or sport, with its own days and email time. Events never repeat between your lists.</p>
@@ -27,7 +27,7 @@
   </select>
   <button type="submit">Add this list</button>
 </form>
-<p class="links"><a href="/newsletter">Cancel and go back to my list</a></p>
+<p class="links"><a href="/newsletter" data-opening>Cancel and go back to my list</a></p>
 <script>
   (function () {
     var box = document.getElementById("interests");

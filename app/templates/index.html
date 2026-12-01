@@ -130,7 +130,7 @@
     <div class="inner">
       <div class="top">
         <div class="logo">{% include "partials/logo.svg" %}</div>
-        {% if has_login %}<a href="/newsletter">My list</a>{% else %}<a href="/signin">Sign in</a>{% endif %}
+        {% if has_login %}<a href="/newsletter" data-opening>My list</a>{% else %}<a href="/signin">Sign in</a>{% endif %}
       </div>
       <form id="make" class="flow{% if stepping %} stepping{% endif %}" method="post" action="/subscribers">
         {% if message %}<p class="message" role="status">{{ message }}</p>{% endif %}
@@ -218,6 +218,7 @@
   {% set making_title = "Making your list…" %}
   {% set making_text = "We're picking events for you from everything we've checked. This can take up to a minute." %}
   {% include "partials/making.html" %}
+  {% include "partials/opening.html" %}
   <script>
     (function () {
       var form = document.getElementById("make");

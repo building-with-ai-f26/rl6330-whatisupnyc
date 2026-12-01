@@ -127,12 +127,23 @@ def test_not_going_any_more(conn, sites):
     assert db.marked_ids(conn, ana_id(client), None, "going") == []
 
 
-def test_more_like_these_form_covers_every_card(conn, sites):
+def test_the_page_has_no_more_like_this(conn, sites):
+    # Like does the same job: liked events guide the list's next picks.
     client, ai, ids = ready(conn, sites)
     html = client.get("/newsletter").text
-    assert '<form id="more" method="post" action="/newsletter/more"' in html
-    for name in ("Jazz Night", "Comedy Cellar"):
-        assert f'name="event_ids" value="{ids[name]}" form="more"' in html
+    assert "More like" not in html and 'form="more"' not in html and 'id="more-bar"' not in html
+    assert client.post("/newsletter/more", data={"event_ids": [ids["Jazz Night"]]}).status_code in (404, 405)
+
+
+def test_links_to_the_list_show_that_it_is_opening(conn, sites):
+    # The list is far from the server's database, so opening it takes a moment; the page says so at once.
+    client, ai, ids = ready(conn, sites)
+    client.post("/lists/new", data={"title": "Sport", "interests": "games", "days": ["Saturday"], "send_hour": "9"})
+    pages = {"/newsletter": 2, "/": 1, "/preferences": 2, "/lists/new": 2}
+    for path, links in pages.items():
+        html = client.get(path).text
+        assert html.count("data-opening") >= links, path
+        assert 'id="opening"' in html, path
 
 
 def test_share_buttons_point_at_the_public_event_page(conn, sites):
@@ -183,15 +194,6 @@ def test_saved_events_the_site_stopped_recommending_are_hidden(conn, sites):
     assert f'id="saved-{jazz}"' not in saved_section
 
 
-def test_more_like_these_keeps_the_ticked_events_on_the_list(conn, sites):
-    client, ai, ids = ready(conn, sites)
-    jazz = ids["Jazz Night"]
-    client.post("/newsletter/more", data={"event_ids": [jazz]})
-    html = client.get("/newsletter").text
-    assert f'id="event-{jazz}"' in html  # still on the list, so nothing is liked for them
-    assert liked(conn, client) == []
-
-
 def test_a_picture_that_fails_to_load_leaves_the_plain_block(conn, sites):
     client, ai, ids = ready(conn, sites)
     html = client.get("/newsletter").text
@@ -231,12 +233,6 @@ def test_buttons_on_the_page_answer_without_a_reload(conn, sites):
 def test_a_refused_button_still_says_why(conn, sites):
     client, ai, ids = ready(conn, sites)
     assert client.post(f"/events/{ids['Park Walk']}/save", headers=FETCH).status_code == 404
-
-
-def test_more_like_these_from_the_page_says_where_the_new_list_is(conn, sites):
-    client, ai, ids = ready(conn, sites)
-    response = client.post("/newsletter/more", data={"event_ids": [ids["Jazz Night"]]}, headers=FETCH)
-    assert response.json() == {"next": "/newsletter"}
 
 
 def test_the_page_updates_buttons_in_place_and_says_when_the_list_is_opening(conn, sites):

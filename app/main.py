@@ -537,34 +537,6 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         db.reveal_picks(d.conn, reader.profile.id, chosen, reader.profile.list_id)
         return finish(JSONResponse({"ok": True}), reader)
 
-    @app.post("/newsletter/more")
-    def more_like_these(request: Request, event_ids: list[int] = Form([])):
-        if over_limit(request, "newsletter"):
-            return too_many(request)
-        reader = listed_reader(request)
-        if not isinstance(reader, Reader):
-            return reader
-        if list_gone(request, reader):
-            return list_deleted(reader)
-        d = get_deps()
-        chosen = list(dict.fromkeys(event_ids))[:10]
-        if not chosen:
-            return finish(notice("Pick an event", "Tick at least one event you'd like more of.", [("/newsletter", "Back to my list")], 400), reader)
-        if not set(chosen) <= db.history_event_ids(d.conn, reader.profile.id):
-            # Only events from the reader's own lists can steer their next list.
-            return finish(notice("Not found", "That event isn't on your lists.", [("/newsletter", "Back to my list")], 404), reader)
-        if over_account_limit("newsletter_account", reader.profile.id):
-            return finish(too_many(request), reader)
-        try:
-            saved_lists.make_list(d.conn, d.ai, reader.profile, d.clock(), more_like_ids=chosen)
-        except AIUnavailable:
-            return finish(notice("Please try again", AI_BUSY, [("/newsletter", "Back to my list")], 503), reader)
-        back = f"/newsletter{list_query(reader)}"
-        if from_page_script(request):
-            # The page then says "Opening your list…" instead of still "Making your list…".
-            return finish(JSONResponse({"next": back}), reader)
-        return finish(RedirectResponse(back, status_code=303), reader)
-
     def signed_in_reader(request: Request) -> Reader | Response:
         """The signed-in reader, or the response that sends anyone else to sign in."""
         try:

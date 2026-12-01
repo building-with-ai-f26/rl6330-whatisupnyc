@@ -1,0 +1,21 @@
+{#- A thin moving bar at the top while a link marked data-opening opens the list, which can take a
+    few seconds: the database is far from the server. #}
+<style>
+  .opening { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 4px; overflow: hidden; background: #3a3a3a; }
+  .opening[hidden] { display: none; }
+  .opening span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .opening::after { content: ""; position: absolute; inset: 0; width: 30%; background: var(--taxi); animation: opening 1.2s ease-in-out infinite; }
+  @keyframes opening { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  @media (prefers-reduced-motion: reduce) { .opening::after { animation: none; width: 100%; } }
+</style>
+<div class="opening" id="opening" hidden><span role="status">Opening your list…</span></div>
+<script>
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest("a[data-opening]");
+    // A click that opens a new tab leaves this page as it is.
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    document.getElementById("opening").hidden = false;
+  });
+  // Coming back with the browser's Back button shows the page without the bar.
+  window.addEventListener("pageshow", function () { document.getElementById("opening").hidden = true; });
+</script>

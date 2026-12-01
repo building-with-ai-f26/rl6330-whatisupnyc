@@ -1,6 +1,6 @@
 {% extends "partials/account_page.html" %}
 {% block title %}Your preferences{% endblock %}
-{% block header_link %}<a href="/newsletter">Back to my list</a>{% endblock %}
+{% block header_link %}<a href="/newsletter" data-opening>Back to my list</a>{% endblock %}
 {% block content %}
 <h2>Your preferences</h2>
 <p>Change anything, and your next list is picked fresh from it.</p>
@@ -25,7 +25,7 @@
   </select>
   <button type="submit">Save and see my list</button>
 </form>
-<p class="links"><a href="/newsletter{{ list_query }}">Cancel and go back to my list</a></p>
+<p class="links"><a href="/newsletter{{ list_query }}" data-opening>Cancel and go back to my list</a></p>
 {% if several %}
 <form method="post" action="/lists/delete{{ list_query }}" class="delete-list" data-busy="Deleting…"
       onsubmit="return confirm('Delete this list and its saved picks? This can\'t be undone.')">

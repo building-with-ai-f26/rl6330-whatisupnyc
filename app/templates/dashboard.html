@@ -32,8 +32,6 @@
     .tools form { margin: 0; }
     .tools button, .share { font-size: 15px; padding: 8px 14px; }
     .share { font: 600 15px Archivo, Helvetica, Arial, sans-serif; background: var(--white); color: var(--black); border: 0; box-shadow: inset 0 0 0 1px var(--black); border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
-    .pick { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-    .pick input { width: 18px; height: 18px; accent-color: var(--black); }
     .empty { color: var(--steel); max-width: 60ch; }
     .rated { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
     .rated li { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid #d6d6d2; scroll-margin-top: 24px; }
@@ -43,10 +41,6 @@
     .stars { display: flex; gap: 4px; margin: 0; }
     .stars button { width: 40px; height: 40px; padding: 0; font-size: 16px; background: var(--white); box-shadow: inset 0 0 0 1px var(--black); }
     .stars button[aria-pressed="true"] { background: var(--taxi); box-shadow: none; }
-    /* Appears once at least one event is ticked. */
-    .more-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; padding: 14px var(--gutter); background: var(--black); }
-    .more-bar[hidden] { display: none; }
-    .no-js .more-bar { position: static; background: none; justify-content: flex-start; padding: 24px 0 0; }
     .copied { color: var(--steel); font-size: 14px; }
     .show-more-row { margin: 32px 0 0; }
     .lists { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
@@ -58,15 +52,9 @@
     #picks > .when-group:first-child { margin-top: 24px; }
     .toggle[aria-pressed="true"] { background: var(--taxi); box-shadow: inset 0 0 0 1px var(--taxi); }
     .lists a.rename { border: 0; padding: 8px 4px; font-weight: 500; text-decoration: underline; }
-    /* Ticking a card for "More like these" is choosing, not acting, so it sits on its own line. */
-    .flyer .pick { margin-top: 12px; padding-top: 12px; border-top: 1px solid #d6d6d2; font-size: 15px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; display: flex; gap: 16px; align-items: center; max-width: calc(100% - 32px); background: var(--black); color: var(--white); padding: 12px 16px; border-radius: 4px; font-size: 15px; }
     .toast:empty { display: none; }
     .toast button { background: none; color: var(--taxi); padding: 0; font-size: 15px; text-decoration: underline; }
-    body.ticking .toast { bottom: 110px; }  /* above the "More like these" bar */
-    .more-bar { align-items: center; gap: 16px; flex-wrap: wrap; }
-    .more-note { margin: 0; color: #d6d6d2; font-size: 14px; max-width: 46ch; }
-    .no-js .more-note { color: var(--steel); }
   </style>
 </head>
 <body class="no-js">
@@ -85,13 +73,13 @@
     <div class="wide">
       {% if lists|length > 1 or can_add_list %}
       <nav class="lists" aria-label="Your lists">
-        {% for id, title in lists %}<a href="/newsletter{% if not loop.first %}?list={{ id }}{% endif %}"{% if id == list_id %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
+        {% for id, title in lists %}<a href="/newsletter{% if not loop.first %}?list={{ id }}{% endif %}" data-opening{% if id == list_id %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
         {% if can_add_list %}<a class="add" href="/lists/new">+ Add a list</a>{% endif %}
         <a class="rename" href="/preferences{{ list_query }}#title">Rename</a>
       </nav>
       {% endif %}
       <h1>Your list for {{ list_day }}</h1>
-      <p class="for">For {{ subscriber.name }}. Like what catches your eye, mark what you're going to, or tick a few and ask for more like them.</p>
+      <p class="for">For {{ subscriber.name }}. Like what catches your eye and mark what you're going to: both guide this list's next picks.</p>
       {% if banner %}<p class="notice" role="status">{{ banner }}</p>{% endif %}
       {% if error %}<p class="notice" role="status">{{ error }}</p>{% endif %}
 
@@ -101,7 +89,6 @@
         <a href="#rate">To rate ({{ to_rate|length }})</a>
       </nav>
 
-      <form id="more" method="post" action="/newsletter/more{{ list_query }}" data-making></form>
       <section id="picks" aria-label="Your picks">
       {% if groups %}
       {% for title, cards in groups %}
@@ -125,7 +112,6 @@
             {% if not item.over %}<form method="post" action="/events/{{ item.id }}/{{ 'notgoing' if going_now else 'going' }}{{ list_query }}" data-inplace data-toggle="going" data-id="{{ item.id }}" data-name="{{ item.name }}"><button class="plain toggle" type="submit" aria-pressed="{{ 'true' if going_now else 'false' }}"><span aria-hidden="true">✓</span> Going</button></form>{% endif %}
             <a class="share" href="/e/{{ item.id }}" data-share-url="{{ share_base }}/e/{{ item.id }}" data-share-title="{{ item.name }}">Share</a>
           </div>
-          <label class="pick"><input type="checkbox" name="event_ids" value="{{ item.id }}" form="more"> More like this</label>
           <template id="saved-card-{{ item.id }}">{% include "partials/saved_card.html" %}</template>
         </article>
         {% endfor %}
@@ -136,10 +122,6 @@
       <p class="empty">Nothing new to suggest today. Come back tomorrow, or <a href="/preferences{{ list_query }}">change what you're looking for</a>.</p>
       {% endif %}
       </section>
-      <div class="more-bar" id="more-bar"{% if groups %} hidden{% endif %}>
-        {% if groups %}<button type="submit" form="more" id="more-button">More like these</button>
-        <p class="more-note">Adds events like the ones you ticked to the top of your list. Everything else stays.</p>{% endif %}
-      </div>
 
       <section id="saved" aria-labelledby="saved-title">
         <h2 id="saved-title" tabindex="-1">Liked</h2>
@@ -172,28 +154,15 @@
     </div>
   </main>
   <div class="toast" id="announce" role="status" aria-live="polite"></div>
-  {% include "partials/making.html" %}
+  {% include "partials/opening.html" %}
   <script>
     (function () {
-      // Show the "More like these" bar once something is ticked.
-      var bar = document.getElementById("more-bar");
-      var button = document.getElementById("more-button");
-      var boxes = document.querySelectorAll('input[form="more"]');
-      function update() {
-        var count = Array.prototype.filter.call(boxes, function (box) { return box.checked; }).length;
-        if (!bar || !button) return;
-        bar.hidden = count === 0;
-        document.body.classList.toggle("ticking", count > 0);
-        button.textContent = count > 1 ? "More like these " + count : "More like this";
-      }
-      boxes.forEach(function (box) { box.addEventListener("change", update); });
-
       // Save, Remove and ratings update the page in place, instead of reloading the whole list.
       // Anything refused shows the server's page, which says why.
-      function send(form, submitter) {
+      function send(form, submitter, url) {
         var body = new FormData(form);
         if (submitter && submitter.name) body.append(submitter.name, submitter.value);
-        return fetch(form.action, { method: "POST", body: body, credentials: "same-origin",
+        return fetch(url || form.action, { method: "POST", body: body, credentials: "same-origin",
                                     headers: { "X-Requested-With": "fetch" } }).then(function (response) {
           if (response.ok) return response.json();
           return response.text().then(function (html) { document.open(); document.write(html); document.close(); });
@@ -277,6 +246,29 @@
         refreshSaved();
       }
 
+      // Like and Going change the moment they're tapped: the database is far from the server, so
+      // waiting for its answer felt like nothing happened. Taps on one button go to the server in
+      // order; if the server refuses, the button goes back.
+      function showToggle(id, kind, on, name) {
+        setToggle(id, kind, on);
+        if (kind === "going") say(on ? "Going to " + name + ". Rate it here once it's happened." : "Not going to " + name + ".");
+        else if (on) { showSaved(id); say("Liked " + name + "."); }
+        else { dropSaved(id); say("Removed " + name + " from liked."); }
+      }
+      function toggleNow(form, submitter, id, name) {
+        var kind = form.dataset.toggle, url = form.action;
+        var on = form.querySelector("button").getAttribute("aria-pressed") !== "true";
+        showToggle(id, kind, on, name);
+        form.queue = (form.queue || Promise.resolve()).then(function () {
+          return send(form, submitter, url).then(function (answer) {
+            if (answer && answer.on !== on) showToggle(id, kind, answer.on, name);
+          }, function () {
+            showToggle(id, kind, !on, name);
+            say("Couldn't save that. Check your connection and try again.");
+          });
+        });
+      }
+
       // Listens on the whole page, so saved cards added later work too.
       document.addEventListener("submit", function (event) {
         var form = event.target;
@@ -288,6 +280,7 @@
         var buttons = form.querySelectorAll("button");
         var id = (form.action.match(/\/events\/(\d+)\//) || [])[1];
         var name = form.dataset.name || "the event";
+        if (form.dataset.toggle) return toggleNow(form, submitter, id, name);
         buttons.forEach(function (b) { b.disabled = true; });
         send(form, submitter).then(function (answer) {
           buttons.forEach(function (b) { b.disabled = false; });
@@ -320,12 +313,6 @@
               },
               expire: function () { if (card.hidden) card.remove(); }
             });
-          } else {
-            var kind = form.dataset.toggle;
-            setToggle(id, kind, answer.on);
-            if (kind === "going") say(answer.on ? "Going to " + name + ". Rate it here once it's happened." : "Not going to " + name + ".");
-            else if (answer.on) { showSaved(id); say("Liked " + name + "."); }
-            else { dropSaved(id); say("Removed " + name + " from liked."); }
           }
         }).catch(function () {
           // No answer: post the form the ordinary way, with the pressed button's value.
@@ -361,24 +348,6 @@
           ids.forEach(function (id) { body.append("event_ids", id); });
           if (window.fetch) fetch("/newsletter/shown{{ list_query }}", { method: "POST", body: body, credentials: "same-origin",
                                                          headers: { "X-Requested-With": "fetch" } }).catch(function () {});
-        });
-      }
-
-      // More like these: once the new list is made, say so while it opens.
-      var more = document.getElementById("more");
-      if (more && window.fetch) {
-        more.addEventListener("submit", function (event) {
-          event.preventDefault();
-          var making = document.getElementById("making");
-          making.querySelector("strong").textContent = "Finding more like these…";
-          making.querySelector("p").textContent = "We're adding events like the ones you ticked to the top of your list. This can take up to a minute.";
-          send(more, null).then(function (answer) {
-            if (!answer) return;
-            making.querySelector("strong").textContent = "Opening your list…";
-            making.querySelector("p").textContent = "Your new picks are at the top.";
-            window.location.href = answer.next;
-          // No answer: the list may already be made, so open it rather than asking for another.
-          }).catch(function () { window.location.href = "/newsletter{{ list_query }}"; });
         });
       }
 
