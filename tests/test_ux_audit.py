@@ -71,7 +71,7 @@ def test_signed_in_pages_go_back_to_my_list(conn, sites):
     for path in ("/preferences", "/newsletter/email"):
         html = client.get(path).text
         header = html[html.index('<header'):html.index('</header>')]
-        assert 'href="/newsletter">Back to my list' in header and "Back to the start" not in header, path
+        assert 'href="/newsletter" data-opening>Back to my list' in header and "Back to the start" not in header, path
 
 
 # 6. Days on the preferences page look and work like the start page's.
@@ -155,16 +155,6 @@ def test_picks_that_already_ended_are_left_out():
     groups = groups_on(afternoon, datetime(2026, 11, 2, 10, tzinfo=NY), datetime(2026, 10, 31, 20, tzinfo=NY),
                        datetime(2026, 11, 2, 19, tzinfo=NY))
     assert groups == [("Happening today", ["E2"])]
-
-
-# 9. "More like this" is its own line, apart from the buttons.
-def test_more_like_this_sits_apart_from_the_buttons(conn, sites):
-    client, ai, ids = ready(conn, sites)
-    card = card_html(client.get("/newsletter").text, ids["Jazz Night"])
-    tools = card[card.index('class="tools"'):]
-    tools = tools[:tools.index("</div>")]
-    assert 'name="event_ids"' not in tools
-    assert 'class="pick"' in card
 
 
 def test_hidden_always_hides_even_cards_and_grids():

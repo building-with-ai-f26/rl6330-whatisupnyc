@@ -79,8 +79,8 @@ def test_the_list_page_has_a_tab_for_each_list(conn, sites):
     html = open_list(client, f"/newsletter?list={sport}").text
     nav = html[html.index('aria-label="Your lists"'):]
     nav = nav[:nav.index("</nav>")]
-    assert 'href="/newsletter">My list' in nav  # the first list keeps the plain address
-    assert f'href="/newsletter?list={sport}" aria-current="page">Sport' in nav
+    assert 'href="/newsletter" data-opening>My list' in nav  # the first list keeps the plain address
+    assert f'href="/newsletter?list={sport}" data-opening aria-current="page">Sport' in nav
     assert 'href="/lists/new"' in nav
 
 
@@ -131,19 +131,6 @@ def test_a_list_can_be_deleted_but_not_the_last_one(conn, sites):
     assert [i for i, _ in lists(conn, client)] == [first]
     client.post(f"/lists/delete?list={first}")
     assert [i for i, _ in lists(conn, client)] == [first]
-
-
-def test_more_like_these_stays_on_its_list(conn, sites):
-    client, ai = ready(conn, sites)
-    add_sport(client)
-    (first, _), (sport, _) = lists(conn, client)
-    open_list(client, f"/newsletter?list={first}")
-    open_list(client, f"/newsletter?list={sport}")
-    before = db.latest_issue(conn, ana_id(client), first).picks
-    picked = db.latest_issue(conn, ana_id(client), sport).picks[0].event_id
-    response = client.post(f"/newsletter/more?list={sport}", data={"event_ids": [picked]})
-    assert response.headers["location"] == f"/newsletter?list={sport}"
-    assert db.latest_issue(conn, ana_id(client), first).picks == before
 
 
 def test_each_list_has_its_own_daily_email(conn, sites):

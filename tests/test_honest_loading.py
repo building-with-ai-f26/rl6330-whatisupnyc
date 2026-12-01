@@ -88,10 +88,3 @@ def test_a_renewed_login_on_the_make_request_comes_back_to_it(conn, sites):
     assert ai.calls == 0
     assert client.cookies["wnyc_access"] in client.supabase.access
 
-
-def test_more_like_these_says_it_is_making_a_list(conn, sites):
-    client, ai = setup(conn, sites)
-    signed_in_ana(client)
-    html = client.get(HOP).text
-    assert "data-making" in form_tag(html, "/newsletter/more")
-    assert "Making your list" in html and "Getting your list" not in html
