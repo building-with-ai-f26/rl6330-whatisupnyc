@@ -11,6 +11,7 @@ import io
 import ipaddress
 import logging
 import os
+import re
 import socket
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -23,10 +24,13 @@ from PIL import Image, ImageDraw, ImageFont
 log = logging.getLogger(__name__)
 
 UTC = timezone.utc
+SAFE_URL = re.compile(r"https?://[^\s\x00-\x1f\x7f]+")
 WIDTH, HEIGHT = 1200, 630
 MARGIN = 64
 TAXI, WHITE, MIST = (255, 194, 14), (255, 255, 255), (214, 214, 214)
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
+# A small file can hold a huge picture; bigger than this isn't opened at all.
+MAX_PHOTO_PIXELS = 40_000_000
 FONT = Path(__file__).parent / "fonts" / "Archivo.ttf"
 # Change when the drawing changes, so previews already kept are made again.
 LOOK = "1"
@@ -63,7 +67,9 @@ def _photo(image: str, http: httpx.Client) -> Image.Image | None:
                 data += chunk
                 if len(data) > MAX_PHOTO_BYTES:
                     return None
-        picture = Image.open(io.BytesIO(bytes(data)))
+        picture = Image.open(io.BytesIO(bytes(data)))  # reads only the size so far
+        if picture.width * picture.height > MAX_PHOTO_PIXELS:
+            return None
         picture.draft("RGB", (WIDTH, HEIGHT))  # big JPEGs decode at a smaller size
         return picture.convert("RGB")
     except Exception:
@@ -172,8 +178,11 @@ def preview(event_id: int, item: dict, http: httpx.Client) -> bytes:
 
 
 def _escape(text: str) -> str:
-    return (text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
-            .replace("\r\n", "\\n").replace("\n", "\\n"))
+    """Calendar text: special characters escaped, line breaks as \\n, other control characters dropped,
+    so event text can never start a calendar line of its own."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    return re.sub(r"[\x00-\x1f\x7f]", "", text)
 
 
 def _fold(line: str) -> str:
@@ -200,7 +209,7 @@ def calendar_file(event_id: int, event, page_url: str, now: datetime) -> str:
         f"UID:event-{event_id}@whatisupnyc.com", f"DTSTAMP:{stamp(now)}",
         f"DTSTART:{stamp(event.start)}", f"DTEND:{stamp(ends or event.start + timedelta(hours=2))}",
         f"SUMMARY:{_escape(event.name)}", f"LOCATION:{_escape(place)}",
-        f"URL:{event.url or page_url}", f"DESCRIPTION:{_escape('Found on whatisupnyc: ' + page_url)}",
+        f"URL:{event.url if event.url and SAFE_URL.fullmatch(event.url) else page_url}", f"DESCRIPTION:{_escape('Found on whatisupnyc: ' + page_url)}",
         "END:VEVENT", "END:VCALENDAR",
     ]
     return "".join(_fold(line) + "\r\n" for line in lines)

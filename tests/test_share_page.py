@@ -171,3 +171,23 @@ def test_preview_never_fetches_from_private_addresses(conn, sites, monkeypatch):
     client = client_for(conn, sites, outside=lambda r: (asked.append(r), httpx.Response(200, content=png()))[1])
     assert client.get(f"/e/{jazz}/preview.png").status_code == 200
     assert asked == []
+
+
+def test_calendar_file_lines_cannot_be_added_through_event_text(conn, sites):
+    event_id = db.save_event(conn, make_event(name="Jazz\rX-INJECTED:1", venue="Hall\r\nX-ALSO:1",
+                                              url="https://reliable.example/a\r\nX-URL:1"), Score(40, True))
+    text = client_for(conn, sites).get(f"/e/{event_id}/calendar.ics").text
+    assert "X-INJECTED" not in text.replace("\\", "").split("SUMMARY:")[0]
+    lines = text.split("\r\n")
+    assert not any(line.startswith("X-") for line in lines)
+    assert "\r" not in text.replace("\r\n", "")
+    assert f"URL:https://testserver/e/{event_id}" in lines
+
+
+def test_preview_refuses_a_picture_too_big_to_open(conn, sites):
+    jazz = event_ids(conn, "Jazz Night")["Jazz Night"]
+    out = io.BytesIO()
+    Image.new("1", (10000, 5000), 1).save(out, "PNG")  # 50 million white pixels in a small file
+    client = client_for(conn, sites, outside=lambda r: httpx.Response(200, content=out.getvalue()))
+    response = client.get(f"/e/{jazz}/preview.png")
+    assert Image.open(io.BytesIO(response.content)).convert("RGB").getpixel((1100, 300)) == (0, 0, 0)
