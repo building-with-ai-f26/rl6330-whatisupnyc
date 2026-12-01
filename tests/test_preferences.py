@@ -38,6 +38,23 @@ def test_saving_preferences_makes_a_new_list(conn, sites):
     assert ai.calls == 2
 
 
+def test_renaming_on_preferences_keeps_the_list(conn, sites):
+    add_events(conn, "Jazz Night", "Comedy Cellar", "Museum Late", "Park Walk")
+    ai = ChoosingAI()
+    clock = Clock()
+    client = client_for(conn, sites, ai, clock=clock)
+    signed_in_ana(client)
+    open_list(client)
+    saved = db.get_profile(conn, ana_id(client))
+    clock.now += timedelta(minutes=1)
+    same = {"name": saved.name, "title": "Weekend", "interests": saved.interests, "days": saved.days,
+            "send_hour": "8", "email_on": "on"}
+    assert client.post("/preferences", data=same).status_code == 303
+    assert db.get_profile(conn, ana_id(client)).title == "Weekend"
+    open_list(client)
+    assert ai.calls == 1
+
+
 def test_incomplete_preferences_are_rejected_and_kept(conn, sites):
     client = client_for(conn, sites)
     signed_in_ana(client)

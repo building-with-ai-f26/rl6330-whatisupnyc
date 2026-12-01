@@ -446,16 +446,26 @@ def update_profile(
     conn: Database, user_id: str, name: str, interests: str, look_prompt: str, days: list[str], now: datetime,
     list_id: int | None = None, title: str | None = None,
 ) -> bool:
-    """Saves a reader's name and one list's edited preferences, as that reader. False if that list is gone."""
+    """Saves a reader's name and one list's edited preferences, as that reader. False if that list is gone.
+    Only new interests or days count as a change that makes a new list; a new name for the list doesn't."""
     values = {"u": user_id, "l": list_id, "name": name, "i": interests, "d": days, "n": now, "t": title}
     with as_reader(conn, user_id) as c:
         changed = c.execute(
-            "UPDATE reader_lists SET interests = %(i)s, days = %(d)s, changed_at = %(n)s,"
-            " title = coalesce(%(t)s, title) WHERE id = " + _EXACT_LIST, values,
+            "UPDATE reader_lists SET changed_at = CASE WHEN interests IS DISTINCT FROM %(i)s"
+            " OR days IS DISTINCT FROM %(d)s::text[] THEN %(n)s ELSE changed_at END,"
+            " interests = %(i)s, days = %(d)s, title = coalesce(%(t)s, title) WHERE id = " + _EXACT_LIST, values,
         ).rowcount == 1
         if changed:
             c.execute("UPDATE profiles SET name = %(name)s WHERE user_id = %(u)s", values)
     return changed
+
+
+def rename_list(conn: Database, user_id: str, list_id: int | None, title: str) -> bool:
+    """Gives one of the reader's lists a new name, as that reader, without making a new list. False if it's gone."""
+    with as_reader(conn, user_id) as c:
+        return c.execute(
+            "UPDATE reader_lists SET title = %(t)s WHERE id = " + _EXACT_LIST, {"u": user_id, "l": list_id, "t": title}
+        ).rowcount == 1
 
 
 def email_settings(conn: Database, user_id: str, list_id: int | None = None) -> tuple[int, bool] | None:

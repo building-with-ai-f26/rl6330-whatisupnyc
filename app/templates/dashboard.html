@@ -52,6 +52,10 @@
     #picks > .when-group:first-child { margin-top: 24px; }
     .toggle[aria-pressed="true"] { background: var(--taxi); box-shadow: inset 0 0 0 1px var(--taxi); }
     .lists a.rename { border: 0; padding: 8px 4px; font-weight: 500; text-decoration: underline; }
+    .rename-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 0 20px; }
+    .rename-form[hidden] { display: none; }
+    .rename-form label { width: 100%; font-weight: 600; font-size: 15px; }
+    .rename-form input { flex: 1 1 120px; max-width: 320px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; display: flex; gap: 16px; align-items: center; max-width: calc(100% - 32px); background: var(--black); color: var(--white); padding: 12px 16px; border-radius: 4px; font-size: 15px; }
     .toast:empty { display: none; }
     .toast button { background: none; color: var(--taxi); padding: 0; font-size: 15px; text-decoration: underline; }
@@ -77,6 +81,12 @@
         {% if can_add_list %}<a class="add" href="/lists/new">+ Add a list</a>{% endif %}
         <a class="rename" href="/preferences{{ list_query }}#title">Rename</a>
       </nav>
+      <form class="rename-form" method="post" action="/lists/rename{{ list_query }}" hidden>
+        <label for="list-title">Name of this list</label>
+        <input id="list-title" name="title" value="{{ subscriber.title }}" maxlength="40" required autocomplete="off">
+        <button type="submit">Save</button>
+        <button class="plain" type="button" data-cancel>Cancel</button>
+      </form>
       {% endif %}
       <h1>Your list for {{ list_day }}</h1>
       <p class="for">For {{ subscriber.name }}. Like what catches your eye and mark what you're going to: both guide this list's next picks.</p>
@@ -351,13 +361,52 @@
         });
       }
 
+      // Rename the list right here: the tab turns into a name box. Only the name changes, so the
+      // list stays as it is. Without JavaScript, Rename goes to the Preferences page.
+      var renameLink = document.querySelector(".lists a.rename"), renameForm = document.querySelector(".rename-form");
+      if (renameLink && renameForm && window.fetch) {
+        var renameBox = renameForm.querySelector("input"), tab = document.querySelector('.lists a[aria-current="page"]');
+        function closeRename(focus) {
+          renameForm.hidden = true;
+          renameLink.hidden = false;
+          if (focus) renameLink.focus();
+        }
+        renameLink.addEventListener("click", function (event) {
+          event.preventDefault();
+          renameBox.value = tab ? tab.textContent : renameBox.value;
+          renameLink.hidden = true;
+          renameForm.hidden = false;
+          renameBox.focus();
+          renameBox.select();
+        });
+        renameForm.querySelector("[data-cancel]").addEventListener("click", function () { closeRename(true); });
+        renameBox.addEventListener("keydown", function (event) { if (event.key === "Escape") closeRename(true); });
+        renameForm.addEventListener("submit", function (event) {
+          var name = renameBox.value.trim();
+          if (!name) return;  // the browser says the name is needed
+          event.preventDefault();
+          var before = tab ? tab.textContent : "";
+          if (tab) tab.textContent = name;
+          closeRename(true);
+          send(renameForm, null).then(function (answer) {
+            if (!answer) return;
+            if (tab) tab.textContent = answer.title;
+            say("Renamed to " + answer.title + ".");
+          }, function () {
+            if (tab) tab.textContent = before;
+            say("Couldn't rename the list. Check your connection and try again.");
+          });
+        });
+      }
+
       // Share with the phone's share sheet, or copy the link.
       document.querySelectorAll("[data-share-url]").forEach(function (link) {
         link.addEventListener("click", function (event) {
           var url = link.dataset.shareUrl, title = link.dataset.shareTitle;
           if (navigator.share) {
             event.preventDefault();
-            navigator.share({ title: title, text: title + " (found on whatisupnyc)", url: url }).catch(function () {});
+            // Only the title and the link: some apps glue a message onto the end of the link and break it.
+            navigator.share({ title: title, url: url }).catch(function () {});
           } else if (navigator.clipboard) {
             event.preventDefault();
             navigator.clipboard.writeText(url).then(function () { say("Link copied. Paste it to a friend."); });
