@@ -228,6 +228,11 @@
         </div>
       </div>
       <p style="margin-top: 28px"><strong>Cost per run since Build 4:</strong> the 10-reader eval on Claude Sonnet 5.5 cost $0.33, about $0.033 a list (the prompt with the 150 events is about 9,000 tokens). At the cap of 50 AI requests a day, that's at most about $1.65 a day. MiniMax was about $0.01 a list but took one to two minutes; Claude takes 2 to 7 seconds.</p>
+      <p><strong>Spending caps:</strong> Claude has a hard $50 monthly cap in the Anthropic console, on top of the app's 50 AI requests a day. MiniMax, the backup, has no cap setting; the daily limit bounds it to about $0.50 a day.</p>
+      <figure style="margin: 16px 0 0">
+        <img style="width: 100%; height: auto; border-radius: 6px" src="assets/posthog-activity.png" alt="PostHog's Activity page filtered to pageviews: visits to whatisupnyc.com (the start page, the list page, a new list, making a list) and to this Product Page, from a day ago to two hours ago"" />
+        <figcaption style="margin-top: 8px; font-size: 0.9em">PostHog Activity on Nov 30, 2026: real pageviews from the live site, whatisupnyc.com, and from this Product Page over the last day. Each visitor is an anonymous ID.</figcaption>
+      </figure>
       <p><strong>Cost per run before Build 4:</strong> one list is one AI request: about 4,500 tokens in (the 150 events) and up to about 2,000 out. On the free OpenRouter model that costs $0. When it is busy, the MiniMax-M3 backup answers at $0.30–$0.60 per million tokens in and $1.20–$2.40 out (my MiniMax bill matches the lower $0.30 / $1.20 rate), so about $0.004 a list. The app makes at most 50 AI requests a day, so the backup can't cost more than about $0.20 a day. Collecting events uses free API tiers.</p>
 
       <h3>6. What Build 4 Testing Changed (PRD v4)</h3>

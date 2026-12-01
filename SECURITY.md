@@ -8,7 +8,7 @@ An **AI app with sign-in and a database**. Readers make an account with email an
 
 - **Sign-in:** Supabase Auth, called only from our FastAPI server. The browser never talks to Supabase; the login lives in `HttpOnly`, `Secure`, `SameSite=Lax` cookies.
 - **Database:** Supabase Postgres, with two projects: `whatisupnyc-dev` for building and testing, and `whatisupnyc-prod` for the live site. Schema changes are SQL migrations in `supabase/migrations/`.
-- **AI:** a free OpenRouter model, with a paid MiniMax model as backup. Both are called only from the server, with at most 50 requests a day.
+- **AI:** Claude Sonnet 5.5 (paid, Anthropic) answers first, then MiniMax (paid) as backup, then a free OpenRouter model. All are called only from the server, with at most 50 requests a day.
 - **Email:** confirm and reset emails come from `accounts@whatisupnyc.com` through Resend.
 - **Hosting:** a VPS behind Caddy (HTTPS).
 
@@ -76,7 +76,7 @@ The app stores no files: no Supabase Storage buckets, and no uploads. Event pict
 
 ## 5. Spending caps and rate limits
 
-- **AI spend:** at most 50 AI requests a day, counted in the database. The primary model is free. **MiniMax has no hard monthly cap**, so that cap is the open item in "Remaining issues".
+- **AI spend:** at most 50 AI requests a day, counted in the database. Claude, which answers first, has a **hard spending cap of $50 a month** set in the Anthropic console; past it, Anthropic refuses requests and the app falls back to the next model. At about $0.03 a list, 50 a day is at most about $1.65 a day. MiniMax, the backup, has no hard cap (see "Remaining issues").
 - **Per-visitor rate limits** on every route that calls the AI or writes to the database (`app/limits.py`). Over the limit returns `429`, or a page that looks the same where showing a lockout would help an attacker.
 
 | Route | Per address | Per account |
@@ -134,7 +134,7 @@ Also checked, with tests:
 
 ## Remaining issues
 
-- **MiniMax has no hard monthly spending cap** (its console doesn't offer one). The 50-requests-a-day limit bounds it to about $0.20 a day.
+- **MiniMax, the backup, has no hard monthly spending cap** (its console doesn't offer one). It answers only when Claude fails, and the 50-requests-a-day limit bounds it to about $0.50 a day at about $0.01 a list. (Fixed since the first audit: Claude, which now answers first, has a hard $50 monthly cap.)
 - **The account-existence hint:** sign-up shows whether an email already has an account. A new email goes straight to its first list, while an existing one gets "check your email". The design needs the instant first list, so this is accepted. Sign-ups are rate limited, and each probe creates only an unconfirmed account.
 - **Clearing every device:** "Sign out" ends only that device's login. Readers sign out everywhere by resetting their password.
 - **Email-link tokens in the server log:** the access log records them, and only root can read it.
