@@ -37,10 +37,12 @@ def test_every_picture_is_served(conn, sites):
         assert response.status_code == 200 and response.headers["content-type"] == "image/png", kind
 
 
-def test_share_page_previews_with_the_matching_picture(conn, sites):
+def test_share_page_without_a_photo_is_plain(conn, sites):
     from app import db
 
     event_id = db.save_event(conn, make_event(category="Music", start=NOW + timedelta(days=2)), Score(40, True))
-    html = client_for(conn, sites).get(f"/e/{event_id}").text
-    assert '<meta property="og:image" content="https://testserver/static/pictures/music.png">' in html
-    assert '<img src="/static/pictures/music.png"' in html
+    client = client_for(conn, sites)
+    html = client.get(f"/e/{event_id}").text
+    # The page and its preview card are plain black instead: the stand-in pictures carry words of their own.
+    assert '<section class="hero no-photo">' in html
+    assert client.get(f"/e/{event_id}/preview.png").headers["content-type"] == "image/png"

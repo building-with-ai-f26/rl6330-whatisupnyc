@@ -4,6 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
+from urllib.parse import quote_plus
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -17,11 +18,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import auth, db, intake, saved_lists, strip as strip_module
+from app import auth, db, intake, saved_lists, share_card, strip as strip_module
 from app import emailer
 from app.ai import AIClient, AIUnavailable, client_from_env
 from app.limits import LIMITS, RateLimiter, client_ip
-from app.models import Subscriber
+from app.models import ScoredEvent, Subscriber
 from app.newsletter import NY
 from app.newsletter import _templates, card, choose_picks, dashboard_groups, render_newsletter
 from app.sites import Sites, load as load_sites
@@ -760,20 +761,57 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         accepted, updated = db.save_intake(d.conn, usable, now)
         return JSONResponse({"accepted": accepted, "updated": updated, "rejected": rejected})
 
+    def shared(event_id: str) -> ScoredEvent | None:
+        """The event a shared link names, if the site would recommend it (event numbers can be walked).
+        Some share targets glue the message onto the link ("/e/12 Jazz Night"): the number at the start counts."""
+        digits = re.match(r"\d{1,18}", event_id)
+        if not digits:
+            return None
+        number = int(digits.group())
+        event = db.events_by_ids(get_deps().conn, [number]).get(number)
+        return event if event is not None and event.score.eligible else None
+
+    def no_such_event() -> HTMLResponse:
+        return notice("Event not found", "That event isn't on whatisupnyc.", [("/", "Make your own list")], 404)
+
     @app.get("/e/{event_id}", response_class=HTMLResponse)
     def shared_event(request: Request, event_id: str):
         """A public page for one event, for sharing with friends. Nothing about who shared it."""
-        # Some share targets glue the message onto the link ("/e/12 Jazz Night"): the number at the start counts.
-        digits = re.match(r"\d{1,18}", event_id)
-        event_id = int(digits.group()) if digits else 0
-        event = db.events_by_ids(get_deps().conn, [event_id]).get(event_id) if event_id else None
-        # Only events the site would recommend; event numbers can be walked.
-        if event is None or not event.score.eligible:
-            return notice("Event not found", "That event isn't on whatisupnyc.", [("/", "Make your own list")], 404)
-        item = card(event, now=get_deps().clock())
-        # Link previews need the picture's full address.
-        preview = item["image"] if item["image"].startswith("https://") else str(request.base_url).rstrip("/") + item["image"]
-        return HTMLResponse(page("event.html", item=item, preview_image=preview))
+        event = shared(event_id)
+        if event is None:
+            return no_such_event()
+        d = get_deps()
+        now = d.clock()
+        item = card(event, now=now)
+        base = str(request.base_url).rstrip("/")
+        place = ", ".join(part for part in (event.event.venue, event.event.city or "New York") if part)
+        more = [card(other, now=now) for other in strip.events(d.conn, now) if other.id != event.id][:6]
+        return HTMLResponse(page(
+            "event.html", item=item, more=more, page_url=f"{base}/e/{event.id}",
+            preview_image=f"{base}/e/{event.id}/preview.png",
+            map_url="https://www.google.com/maps/search/?api=1&query=" + quote_plus(place) if event.event.venue else "",
+        ))
+
+    @app.get("/e/{event_id}/calendar.ics")
+    def shared_event_calendar(request: Request, event_id: str):
+        event = shared(event_id)
+        if event is None:
+            return no_such_event()
+        page_url = str(request.base_url).rstrip("/") + f"/e/{event.id}"
+        text = share_card.calendar_file(event.id, event.event, page_url, get_deps().clock())
+        headers = {"Content-Disposition": f'attachment; filename="whatisupnyc-{event.id}.ics"'}
+        return Response(text, media_type="text/calendar; charset=utf-8", headers=headers)
+
+    @app.get("/e/{event_id}/preview.png")
+    def shared_event_preview(event_id: str):
+        """The picture link previews (iMessage, WhatsApp, …) show for a shared event."""
+        event = shared(event_id)
+        if event is None:
+            return no_such_event()
+        d = get_deps()
+        item = card(event, now=d.clock())
+        picture = share_card.preview(event.id, item, d.http)
+        return Response(picture, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/newsletter/{token}", response_class=HTMLResponse)
     def old_newsletter_link(token: str):
