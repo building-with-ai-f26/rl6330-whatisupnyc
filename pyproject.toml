@@ -9,6 +9,7 @@ dependencies = [
     "fastapi",
     "httpx",
     "jinja2",
+    "pillow>=13.0.0",
     "psycopg[binary,pool]>=3.3.9",
     "python-dotenv",
     "python-multipart",

@@ -3,27 +3,64 @@
 <head>
   {% include "partials/head.html" %}
   <title>{{ item.name }} | whatisupnyc</title>
+  <meta name="description" content="{{ item.when }} at {{ item.venue }}. Found on whatisupnyc.">
   <meta property="og:title" content="{{ item.name }}">
   <meta property="og:description" content="{{ item.when }} at {{ item.venue }}. Found on whatisupnyc.">
   <meta property="og:image" content="{{ preview_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ item.name }}, {{ item.plate }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:site_name" content="whatisupnyc">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     {% include "partials/base.css" %}
     .sign { padding-bottom: 24px; }
     .sign .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
     .sign a { font-size: 15px; }
-    main { padding: clamp(24px, 4vw, 48px) var(--gutter) 72px; }
-    .column { max-width: 720px; margin: 0 auto; }
-    .picture { position: relative; aspect-ratio: 16 / 9; background: #efefec; border-radius: 2px; overflow: hidden; }
-    .picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .plate { position: absolute; left: 12px; bottom: 12px; background: var(--taxi); font-weight: 600; padding: 5px 10px; border-radius: 2px; }
-    h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 22px 0 8px; }
-    .where { margin: 0; font-size: 19px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-    .actions a { font: 600 18px Archivo, Helvetica, Arial, sans-serif; text-decoration: none; padding: 14px 22px; border-radius: 4px; }
-    .go { background: var(--taxi); color: var(--black); }
-    .own { box-shadow: inset 0 0 0 1px var(--black); }
-    .about { color: var(--steel); margin-top: 36px; max-width: 56ch; }
+
+    /* The photo, with the name and date set on it, like the preview card a friend saw. */
+    .hero { position: relative; background: var(--black); color: var(--white); overflow: hidden; padding: 0 var(--gutter); }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(0,0,0,.88)); }
+    .hero .inner { position: relative; z-index: 1; min-height: min(72vh, 620px); max-width: 1080px; margin: 0 auto;
+                   padding: 120px 0 clamp(28px, 5vw, 56px); display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; }
+    .hero.no-photo .inner { min-height: 0; padding-top: clamp(40px, 8vw, 96px); }
+    .hero.no-photo::after { display: none; }
+    .plate { align-self: flex-start; background: var(--taxi); color: var(--black); font-weight: 600; font-size: clamp(17px, 2vw, 22px); padding: 6px 12px; border-radius: 2px; }
+    h1 { font-size: clamp(38px, 7vw, 88px); font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; margin: 16px 0 0; max-width: 16ch; text-wrap: balance; }
+
+    main { padding: 0 var(--gutter) 0; }
+    .column { max-width: 1080px; margin: 0 auto; }
+    .facts { display: grid; gap: 6px; margin: 28px 0 0; font-size: 19px; }
+    .facts p { margin: 0; }
+    .facts a { color: var(--black); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .actions a, .actions button { font: 600 18px Archivo, Helvetica, Arial, sans-serif; text-decoration: none; padding: 14px 22px; border-radius: 4px; color: var(--black); }
+    .actions .go { background: var(--taxi); }
+    .actions .plain-action { background: var(--white); box-shadow: inset 0 0 0 1px var(--black); }
+    .copied { color: var(--steel); font-size: 15px; align-self: center; }
+
+    #more { margin: 64px 0 0; }
+    #more h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -0.02em; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 2px solid var(--black); }
+    .row-of-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 16px; overflow-x: auto;
+                    scroll-snap-type: x mandatory; padding: 0 0 12px; margin: 0; list-style: none; }
+    .row-of-cards li { scroll-snap-align: start; }
+    .row-of-cards a { display: block; color: var(--black); text-decoration: none; }
+    .row-of-cards .picture { position: relative; aspect-ratio: 4 / 3; background: #efefec; border-radius: 2px; overflow: hidden; }
+    .row-of-cards img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .row-of-cards .picture span { position: absolute; left: 8px; bottom: 8px; background: var(--taxi); font-weight: 600; font-size: 14px; padding: 3px 8px; border-radius: 2px; }
+    .row-of-cards h3 { font-size: 18px; font-weight: 600; line-height: 1.2; margin: 10px 0 2px; }
+    .row-of-cards a:hover h3 { text-decoration: underline; }
+    .row-of-cards p { margin: 0; color: var(--steel); font-size: 15px; }
+    @media (min-width: 900px) { .row-of-cards { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; } }
+
+    .join { background: var(--black); color: var(--white); margin-top: 72px; padding: clamp(40px, 6vw, 72px) var(--gutter); --focus-ring: var(--taxi); }
+    .join .column { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+    .join p { margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; max-width: 24ch; }
+    .join small { display: block; color: #b5b5b5; font-size: 16px; font-weight: 400; letter-spacing: 0; margin-top: 10px; }
+    .join a { background: var(--taxi); color: var(--black); font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 26px; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -33,20 +70,65 @@
       <a href="/">Make your own list</a>
     </div>
   </header>
+  {% set photo = item.image and not item.image.startswith("/static/") %}
+  <section class="hero{% if not photo %} no-photo{% endif %}">
+    {% if photo %}<img src="{{ item.image }}" alt="" onerror="this.remove()" referrerpolicy="no-referrer">{% endif %}
+    <div class="inner">
+      <span class="plate">{{ item.plate }}</span>
+      <h1>{{ item.name }}</h1>
+    </div>
+  </section>
   <main>
     <div class="column">
-      <div class="picture">
-        {% if item.image %}<img src="{{ item.image }}" alt="" onerror="this.remove()" referrerpolicy="no-referrer">{% endif %}
-        <span class="plate">{{ item.plate }}</span>
+      <div class="facts">
+        <p>{{ item.when }}</p>
+        {% if item.venue %}<p>{% if map_url %}<a href="{{ map_url }}" rel="noopener">{{ item.venue }}</a>{% else %}{{ item.venue }}{% endif %}</p>{% endif %}
       </div>
-      <h1>{{ item.name }}</h1>
-      <p class="where">{{ item.when }} · {{ item.venue }}</p>
       <div class="actions">
-        {% if item.url %}<a class="go" href="{{ item.url }}" rel="noopener">Go to event</a>{% endif %}
-        <a class="own" href="/">Get your own list</a>
+        {% if item.url %}<a class="go" href="{{ item.url }}" rel="noopener">Tickets and details</a>{% endif %}
+        <a class="plain-action" href="/e/{{ item.id }}/calendar.ics">Add to calendar</a>
+        <a class="plain-action" href="{{ page_url }}" data-share-url="{{ page_url }}" data-share-title="{{ item.name }}">Share</a>
+        <span class="copied" role="status"></span>
       </div>
-      <p class="about">A friend shared this from whatisupnyc, a short list of checked NYC events picked for what you like.</p>
+
+      {% if more %}
+      <section id="more" aria-labelledby="more-title">
+        <h2 id="more-title">More coming up in NYC</h2>
+        <ul class="row-of-cards">
+          {% for other in more %}
+          <li><a href="/e/{{ other.id }}">
+            <div class="picture">{% if other.image %}<img src="{{ other.image }}" alt="" loading="lazy" onerror="this.remove()" referrerpolicy="no-referrer">{% endif %}<span>{{ other.plate }}</span></div>
+            <h3>{{ other.name }}</h3>
+            <p>{{ other.venue }}</p>
+          </a></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
     </div>
   </main>
+  <section class="join">
+    <div class="column">
+      <p>A friend shared this from whatisupnyc.<small>Tell it what you like and it picks a short list of checked NYC events for you. Free.</small></p>
+      <a href="/">Make my list</a>
+    </div>
+  </section>
+  <script>
+    // Share with the phone's share sheet, or copy the link. Only the title and the link: some apps
+    // glue a message onto the end of the link and break it.
+    (function () {
+      var link = document.querySelector("[data-share-url]"), status = document.querySelector(".copied");
+      link.addEventListener("click", function (event) {
+        var url = link.dataset.shareUrl, title = link.dataset.shareTitle;
+        if (navigator.share) {
+          event.preventDefault();
+          navigator.share({ title: title, url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          event.preventDefault();
+          navigator.clipboard.writeText(url).then(function () { status.textContent = "Link copied."; });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
