@@ -343,3 +343,28 @@ def test_old_list_pages_still_hear_saved(conn, sites):
     jazz = ids["Jazz Night"]
     assert client.post(f"/events/{jazz}/save", headers=FETCH).json()["saved"] is True
     assert client.post(f"/events/{jazz}/unsave", headers=FETCH).json()["saved"] is False
+
+
+def test_rename_on_the_list_page_keeps_the_list(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    response = client.post("/lists/rename", data={"title": "  Late jazz  "})
+    assert (response.status_code, response.headers["location"]) == (303, "/newsletter")
+    assert db.get_profile(conn, ana_id(client)).title == "Late jazz"
+    answer = client.post("/lists/rename", data={"title": "Jazz"}, headers={"X-Requested-With": "fetch"})
+    assert answer.json() == {"title": "Jazz"}
+    html = open_list(client).text
+    assert ai.calls == 1  # the same list, not a new one
+    assert 'action="/lists/rename"' in html and 'name="title" value="Jazz"' in html
+
+
+def test_rename_needs_a_name_and_a_list_that_still_exists(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    assert client.post("/lists/rename", data={"title": "   "}).status_code == 400
+    assert client.post("/lists/rename?list=999999", data={"title": "Other"}).status_code == 404
+    assert db.get_profile(conn, ana_id(client)).title != "Other"
+
+
+def test_share_sheet_keeps_the_link_apart_from_the_words(conn, sites):
+    client, ai, ids = ready(conn, sites)
+    html = client.get("/newsletter").text
+    assert "navigator.share({ title: title, url: url })" in html

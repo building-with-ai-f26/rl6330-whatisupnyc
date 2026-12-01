@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 from collections.abc import Callable
@@ -643,6 +644,23 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
             return new_list_page(reader, form, message, 400)
         return finish(RedirectResponse(f"/newsletter?list={new_id}", status_code=303), reader)
 
+    @app.post("/lists/rename")
+    def rename_list(request: Request, title: str = Form("")):
+        """Renames the list being viewed, from its own page. Only the name changes: the list stays as it is."""
+        reader = signed_in_reader(request)
+        if not isinstance(reader, Reader):
+            return reader
+        if list_gone(request, reader) or reader.profile is None:
+            return list_deleted(reader)
+        name = title.strip()[:MAX_TITLE]
+        if not name:
+            return finish(notice("Please try again", "A list needs a name.", [(f"/newsletter{list_query(reader)}", "Back to my list")], 400), reader)
+        if not db.rename_list(get_deps().conn, reader.user_id, reader.profile.list_id, name):
+            return list_deleted(reader)
+        if from_page_script(request):
+            return finish(JSONResponse({"title": name}), reader)
+        return finish(RedirectResponse(f"/newsletter{list_query(reader)}", status_code=303), reader)
+
     @app.post("/lists/delete")
     def remove_list(request: Request):
         reader = signed_in_reader(request)
@@ -743,9 +761,12 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         return JSONResponse({"accepted": accepted, "updated": updated, "rejected": rejected})
 
     @app.get("/e/{event_id}", response_class=HTMLResponse)
-    def shared_event(request: Request, event_id: int):
+    def shared_event(request: Request, event_id: str):
         """A public page for one event, for sharing with friends. Nothing about who shared it."""
-        event = db.events_by_ids(get_deps().conn, [event_id]).get(event_id)
+        # Some share targets glue the message onto the link ("/e/12 Jazz Night"): the number at the start counts.
+        digits = re.match(r"\d{1,18}", event_id)
+        event_id = int(digits.group()) if digits else 0
+        event = db.events_by_ids(get_deps().conn, [event_id]).get(event_id) if event_id else None
         # Only events the site would recommend; event numbers can be walked.
         if event is None or not event.score.eligible:
             return notice("Event not found", "That event isn't on whatisupnyc.", [("/", "Make your own list")], 404)
