@@ -32,7 +32,7 @@ def test_share_page_has_link_preview_tags(conn, sites):
     event_id = an_event(conn)
     html = client_for(conn, sites).get(f"/e/{event_id}").text
     assert '<meta property="og:title" content="Jazz &lt;b&gt;Night&lt;/b&gt;">' in html
-    assert f'<meta property="og:image" content="https://testserver/e/{event_id}/preview.png">' in html
+    assert f'<meta property="og:image" content="https://testserver/e/{event_id}/preview.jpg">' in html
     assert 'property="og:description"' in html
 
 
@@ -92,7 +92,7 @@ def test_a_shared_link_with_words_glued_on_still_opens(conn, sites):
 
 def test_a_bad_shared_link_gets_a_page_not_code(conn, sites):
     client = client_for(conn, sites)
-    for path in ("/e/abc", "/e/99999999999999999999999", "/e/%20", "/e/abc/calendar.ics", "/e/999999/preview.png"):
+    for path in ("/e/abc", "/e/99999999999999999999999", "/e/%20", "/e/abc/calendar.ics", "/e/999999/preview.jpg"):
         response = client.get(path)
         assert response.status_code == 404, path
         assert '"detail"' not in response.text, path
@@ -118,7 +118,7 @@ def test_the_shared_page_suggests_other_events_but_not_itself(conn, sites):
 def test_the_preview_card_is_the_made_for_sharing_picture(conn, sites):
     jazz = event_ids(conn, "Jazz Night")["Jazz Night"]
     html = client_for(conn, sites).get(f"/e/{jazz}").text
-    assert f'<meta property="og:image" content="https://testserver/e/{jazz}/preview.png">' in html
+    assert f'<meta property="og:image" content="https://testserver/e/{jazz}/preview.jpg">' in html
     assert '<meta property="og:image:width" content="1200">' in html
     assert '<meta name="twitter:card" content="summary_large_image">' in html
 
@@ -146,22 +146,22 @@ def test_preview_picture_draws_on_the_events_photo(conn, sites):
         return httpx.Response(200, content=png(), headers={"content-type": "image/png"})
 
     client = client_for(conn, sites, outside=outside)
-    first = client.get(f"/e/{jazz}/preview.png")
-    assert first.status_code == 200 and first.headers["content-type"] == "image/png"
+    first = client.get(f"/e/{jazz}/preview.jpg")
+    assert first.status_code == 200 and first.headers["content-type"] == "image/jpeg"
     picture = Image.open(io.BytesIO(first.content)).convert("RGB")
     assert picture.size == (1200, 630)
     assert picture.getpixel((600, 100))[0] > 150  # the red photo fills the top
-    assert client.get(f"/e/{jazz}/preview.png").content == first.content
+    assert client.get(f"/e/{jazz}/preview.jpg").content == first.content
     assert asked == ["https://cdn.example/Jazz-Night.jpg"]  # made once, then kept
 
 
 def test_preview_is_plain_black_when_the_photo_fails(conn, sites):
     jazz = event_ids(conn, "Jazz Night")["Jazz Night"]
     client = client_for(conn, sites, outside=lambda r: httpx.Response(404))
-    response = client.get(f"/e/{jazz}/preview.png")
+    response = client.get(f"/e/{jazz}/preview.jpg")
     assert response.status_code == 200
     picture = Image.open(io.BytesIO(response.content)).convert("RGB")
-    assert picture.size == (1200, 630) and picture.getpixel((1100, 300)) == (0, 0, 0)
+    assert picture.size == (1200, 630) and max(picture.getpixel((1100, 300))) < 8
 
 
 def test_preview_never_fetches_from_private_addresses(conn, sites, monkeypatch):
@@ -169,7 +169,7 @@ def test_preview_never_fetches_from_private_addresses(conn, sites, monkeypatch):
     monkeypatch.setattr(share_card, "resolve", lambda host: ["10.0.0.5"])
     asked = []
     client = client_for(conn, sites, outside=lambda r: (asked.append(r), httpx.Response(200, content=png()))[1])
-    assert client.get(f"/e/{jazz}/preview.png").status_code == 200
+    assert client.get(f"/e/{jazz}/preview.jpg").status_code == 200
     assert asked == []
 
 
@@ -189,5 +189,16 @@ def test_preview_refuses_a_picture_too_big_to_open(conn, sites):
     out = io.BytesIO()
     Image.new("1", (10000, 5000), 1).save(out, "PNG")  # 50 million white pixels in a small file
     client = client_for(conn, sites, outside=lambda r: httpx.Response(200, content=out.getvalue()))
-    response = client.get(f"/e/{jazz}/preview.png")
-    assert Image.open(io.BytesIO(response.content)).convert("RGB").getpixel((1100, 300)) == (0, 0, 0)
+    response = client.get(f"/e/{jazz}/preview.jpg")
+    assert max(Image.open(io.BytesIO(response.content)).convert("RGB").getpixel((1100, 300))) < 8
+
+
+def test_preview_is_small_enough_for_whatsapp(conn, sites):
+    # WhatsApp skips preview pictures over about 300 KB; a busy photo is the hardest case.
+    jazz = event_ids(conn, "Jazz Night")["Jazz Night"]
+    busy = Image.merge("RGB", [Image.effect_noise((1600, 1000), 60) for _ in range(3)])
+    out = io.BytesIO()
+    busy.save(out, "JPEG", quality=95)
+    client = client_for(conn, sites, outside=lambda r: httpx.Response(200, content=out.getvalue()))
+    response = client.get(f"/e/{jazz}/preview.jpg")
+    assert response.headers["content-type"] == "image/jpeg" and len(response.content) < 300_000

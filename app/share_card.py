@@ -33,7 +33,7 @@ MAX_PHOTO_BYTES = 8 * 1024 * 1024
 MAX_PHOTO_PIXELS = 40_000_000
 FONT = Path(__file__).parent / "fonts" / "Archivo.ttf"
 # Change when the drawing changes, so previews already kept are made again.
-LOOK = "1"
+LOOK = "2"
 
 
 def resolve(host: str) -> list[str]:
@@ -149,7 +149,8 @@ def draw(item: dict, photo: Image.Image | None) -> bytes:
     pen.text((MARGIN + 16, plate_top + 26), plate, font=plate_font, fill=(0, 0, 0), anchor="lm")
 
     out = io.BytesIO()
-    canvas.save(out, "PNG", optimize=True)
+    # A JPEG, not a PNG: WhatsApp skips preview pictures over about 300 KB, and a photo as PNG is over 1 MB.
+    canvas.save(out, "JPEG", quality=82, optimize=True, progressive=True)
     return out.getvalue()
 
 
@@ -161,7 +162,7 @@ def preview(event_id: int, item: dict, http: httpx.Client) -> bytes:
     """The preview picture, made once and kept. A preview without the event's photo isn't kept, so the
     photo is tried again next time."""
     key = "|".join([LOOK, str(event_id), item["name"], item["plate"], item.get("venue") or "", item["image"]])
-    path = _kept_in() / (hashlib.sha256(key.encode()).hexdigest()[:32] + ".png")
+    path = _kept_in() / (hashlib.sha256(key.encode()).hexdigest()[:32] + ".jpg")
     if path.exists():
         return path.read_bytes()
     photo = _photo(item["image"], http)
