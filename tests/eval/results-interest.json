@@ -1,0 +1,647 @@
+[
+ {
+  "id": 1,
+  "error": null,
+  "seconds": 8,
+  "note": null,
+  "picks": [
+   {
+    "id": 1117,
+    "name": "Rockefeller Center Christmas Tree Lighting Ceremony",
+    "reason": "You watch New York's best-known tree get lit at the ceremony, which fits your love of tree lightings."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "You see the Fifth Avenue facade light show, a direct match for your interest in light shows."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "You browse holiday shops at Bryant Park's winter village, a Christmas market that fits your taste."
+   },
+   {
+    "id": 1286,
+    "name": "Grand Central Holiday Fair",
+    "reason": "You wander a holiday market inside Vanderbilt Hall, a good fit for Christmas-market browsing."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "You shop the seasonal stalls at this yearly holiday market, which suits your Christmas-market interest."
+   },
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "You get the full Christmas show at Radio City, a yearly tradition for holiday fans."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "You see holiday train displays in a festive garden setting."
+   },
+   {
+    "id": 1293,
+    "name": "Columbus Circle Holiday Market",
+    "reason": "You browse another seasonal Christmas market, this one at Columbus Circle."
+   },
+   {
+    "id": 1297,
+    "name": "Macy's Holiday Square / Herald Holiday Market",
+    "reason": "You get a holiday market at Herald Square, which fits your Christmas-market interest."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "You see a decorated holiday tree at the Natural History Museum, which suits a tree fan."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "You catch the classic holiday ballet by New York City Ballet to round out your season."
+   },
+   {
+    "id": 1465,
+    "name": "Holiday Festival & Tree Lighting Celebration",
+    "reason": "You join a neighborhood tree lighting and holiday festival at Astoria Park."
+   },
+   {
+    "id": 1373,
+    "name": "Holiday Tree Lighting",
+    "reason": "You catch a local holiday tree lighting at Aqueduct Walk."
+   },
+   {
+    "id": 1288,
+    "name": "2026 Chinatown Holiday Market",
+    "reason": "You browse a holiday market with small businesses in Chinatown."
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "error": null,
+  "seconds": 5,
+  "note": null,
+  "picks": [
+   {
+    "id": 6,
+    "name": "New York Knicks vs. Atlanta Hawks",
+    "reason": "A Knicks home game against the Hawks, which gives you live NBA basketball with your team."
+   },
+   {
+    "id": 325,
+    "name": "New York Rangers vs. San Jose Sharks",
+    "reason": "A Rangers home game against the Sharks, so you get live NHL action."
+   },
+   {
+    "id": 382,
+    "name": "New York Rangers vs. Colorado Avalanche",
+    "reason": "The Rangers host the Avalanche, a game you can watch in person."
+   },
+   {
+    "id": 10,
+    "name": "New York Rangers vs. Calgary Flames",
+    "reason": "A Rangers home game against the Flames, for live hockey at the Garden."
+   },
+   {
+    "id": 12,
+    "name": "New York Rangers vs. Carolina Hurricanes",
+    "reason": "The Rangers take on the Hurricanes, another chance to see your team live."
+   },
+   {
+    "id": 1042,
+    "name": "New York Rangers vs. Columbus Blue Jackets",
+    "reason": "The Rangers face the Blue Jackets, a live NHL game for a hockey fan."
+   },
+   {
+    "id": 936,
+    "name": "Potential NBA Cup/Regular Season: New York Knicks v TBD",
+    "reason": "A possible Knicks game in NBA Cup or regular-season play at the Garden, with the opponent still to be announced."
+   },
+   {
+    "id": 1219,
+    "name": "NBA Cup Week: New York Knicks v. TBD (12/4, 12/6 or 12/9)",
+    "reason": "A Knicks game during NBA Cup week, with the opponent and exact date still to be announced."
+   },
+   {
+    "id": 1182,
+    "name": "Jimmy V Classic",
+    "reason": "The Jimmy V Classic is a college basketball doubleheader at the Garden, a good fit for a basketball fan."
+   },
+   {
+    "id": 1226,
+    "name": "Hall of Fame New York City, Presented by Motrin: St John's v. Arizona",
+    "reason": "St. John's plays Arizona in college hoops at the Garden."
+   },
+   {
+    "id": 1228,
+    "name": "Brooklyn Nets v. Oklahoma City Thunder",
+    "reason": "The Nets play the Thunder, so you get an NBA game at Barclays Center."
+   },
+   {
+    "id": 1043,
+    "name": "Brooklyn Nets v. Boston Celtics (Kids Day)",
+    "reason": "The Nets play the Celtics on Kids Day, which makes for a lively NBA game."
+   },
+   {
+    "id": 1220,
+    "name": "Brooklyn Nets v. Dallas Mavericks",
+    "reason": "The Nets host the Mavericks, an NBA game for a basketball fan."
+   },
+   {
+    "id": 1227,
+    "name": "The Frozen Apple: Cornell University v. University of Maine",
+    "reason": "Cornell and Maine meet in college hockey at the Garden."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "error": null,
+  "seconds": 7,
+  "note": null,
+  "picks": [
+   {
+    "id": 1129,
+    "name": "Shinsegae HYPER GROUND K-Beauty Pop-Up",
+    "reason": "A K-beauty pop-up from a big Korean retail name, right on target for your beauty interest."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "A free sprinkle pool at Macy's from a well-known brand, which suits your taste for free brand pop-ups."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "The Saks Fifth Avenue holiday light show is a fashion-world New York tradition you can take in."
+   },
+   {
+    "id": 1255,
+    "name": "Literatureland by Warby Parker",
+    "reason": "A Warby Parker brand pop-up with a fashion-minded eyewear label behind it."
+   },
+   {
+    "id": 1122,
+    "name": "Stanley 1913 — Museum of Questionable Gifts Pop-Up",
+    "reason": "A brand pop-up from Stanley with quirky gift-themed displays to browse."
+   },
+   {
+    "id": 1259,
+    "name": "Capital One Café Holiday Pop-Up",
+    "reason": "A holiday brand pop-up from a major brand, in the vein of the brand activations you like."
+   },
+   {
+    "id": 1138,
+    "name": "NYC Fashion, Beauty and Lifestyle Pop-up Market 2026",
+    "reason": "A market covering fashion and beauty in one stop, squarely in your interests."
+   },
+   {
+    "id": 1284,
+    "name": "The Makeup Shop NYC 2026",
+    "reason": "A makeup-focused pop-up for beauty lovers to browse."
+   },
+   {
+    "id": 1296,
+    "name": "Apothékary x NEOM: Holiday Pop-Up",
+    "reason": "A wellness and fragrance brand collaboration with a beauty-leaning holiday shop."
+   },
+   {
+    "id": 1294,
+    "name": "Roller Rabbit Holiday Pop-Up",
+    "reason": "A fashion brand holiday pop-up in Grand Central, with its signature prints to shop."
+   },
+   {
+    "id": 1263,
+    "name": "New York Top Luxury Multi-Brand Sample Sale",
+    "reason": "A multi-brand luxury sample sale for fashion fans."
+   },
+   {
+    "id": 1261,
+    "name": "VIP Balmain Sample Sale",
+    "reason": "A designer sample sale from Balmain, a big fashion name."
+   },
+   {
+    "id": 1262,
+    "name": "VIP Margiela, Diesel & Acne Studios Sample Sale",
+    "reason": "Three well-known fashion labels at one sample sale."
+   },
+   {
+    "id": 1136,
+    "name": "Off-White & Rhude Black Friday Designer Streetwear Sale",
+    "reason": "Designer streetwear from Off-White and Rhude, a good fit for a fashion-minded reader."
+   },
+   {
+    "id": 1160,
+    "name": "nüülee New York — Winter Cashmere Pop-Up",
+    "reason": "A fashion pop-up focused on winter cashmere to browse and shop."
+   },
+   {
+    "id": 1143,
+    "name": "DYPHOR Vintage Designer Jewelry + Clothing Pop-Up",
+    "reason": "A pop-up of vintage designer jewelry and clothing for fashion lovers."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "error": null,
+  "seconds": 3,
+  "note": null,
+  "picks": [
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "A live R&B show from Brent Faiyaz in an arena, which matches your taste for R&B and big concerts."
+   },
+   {
+    "id": 309,
+    "name": "Doja Cat - Tour Ma Vie World Tour",
+    "reason": "Doja Cat's world tour is a big arena show that blends hip-hop and pop, so it suits your hip-hop and big-concert interests."
+   },
+   {
+    "id": 1085,
+    "name": "JOHN SUMMIT - CTRL ESCAPE ARENA TOUR",
+    "reason": "John Summit's arena tour is a large-scale live music night, a fit for your big-concert interest."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "Jingle Ball is a multi-artist holiday concert at Madison Square Garden, a big-concert pick with a lineup of pop acts."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "error": null,
+  "seconds": 6,
+  "note": null,
+  "picks": [
+   {
+    "id": 1104,
+    "name": "Afternoon at the MET",
+    "reason": "A visit to the Met is the classic museum-and-art outing, and it works well for showing your parents around."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "You and your parents can see the origami holiday tree at the American Museum of Natural History, a seasonal museum stop."
+   },
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "The Radio City Christmas Spectacular at a famous landmark venue is a holiday show you can take your parents to."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "Your parents can see the New York City Ballet perform The Nutcracker, an art-meets-holiday evening."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "The Botanical Garden's Holiday Train Show is a seasonal outing that suits a visit from your parents."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "The Saks Fifth Avenue light show is a Fifth Avenue holiday sight to take your parents to see."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "Your parents can browse the holiday shops and wander Bryant Park's Winter Village."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "The Grand Central Holiday Fair lets you show your parents a landmark terminal while browsing the stalls."
+   },
+   {
+    "id": 1334,
+    "name": "Winter Lantern Festival",
+    "reason": "The Winter Lantern Festival at Snug Harbor is an art display your parents can stroll through."
+   },
+   {
+    "id": 1335,
+    "name": "A Christmas Carol at the Merchant's House",
+    "reason": "A Christmas Carol at the Merchant's House Museum offers a historic house museum visit with a holiday story."
+   },
+   {
+    "id": 1382,
+    "name": "Opening Reception: 44th Annual Wreath Interpretations at the Arsenal Gallery",
+    "reason": "The wreath art opening at the Arsenal Gallery in Central Park shows art in a setting your parents can enjoy."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "Hamilton on Broadway is a well-known show that makes a good night out with your parents."
+   },
+   {
+    "id": 1121,
+    "name": "Holiday Nostalgia Train",
+    "reason": "Your parents can ride a vintage subway train, a nostalgic way to see the city that ties into transit-museum history."
+   },
+   {
+    "id": 867,
+    "name": "Transit Walk: Art and Design Secrets of Penn Station and Moynihan Train Hall",
+    "reason": "This walk covers the art and design of Penn Station and Moynihan Train Hall, a fit for art lovers who want a different kind of tour."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "error": null,
+  "seconds": 2,
+  "note": null,
+  "picks": [
+   {
+    "id": 743,
+    "name": "Nick Biello Quintet",
+    "reason": "A live jazz quintet set at Zinc Bar, a New York jazz club, happening today, so it fits your love of jazz."
+   },
+   {
+    "id": 744,
+    "name": "Adam Levy Quartet",
+    "reason": "A jazz quartet led by guitarist Adam Levy gives you a live jazz night at an intimate club."
+   },
+   {
+    "id": 1052,
+    "name": "Valtinho Anastácio",
+    "reason": "Live music at Zinc Bar, a jazz-focused club, with a Brazilian-flavored set from Valtinho Anastácio."
+   },
+   {
+    "id": 1034,
+    "name": "The Campbell Brothers",
+    "reason": "The Campbell Brothers perform at Zinc Bar, a spot for live jazz-leaning music."
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "error": null,
+  "seconds": 9,
+  "note": null,
+  "picks": [
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "A big holiday show at a famous venue with the Rockettes' stage spectacle, an easy pick when you just want something fun."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "A classic holiday ballet that makes for a festive, enjoyable night out."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "Model trains winding through seasonal garden displays make for a playful, festive outing."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "A sprinkle pool at Macy's is a silly, photo-friendly way to have fun."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "A holiday light show on Fifth Avenue is a quick, sparkly way to get into the season."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "Browse holiday shops and soak up the festive atmosphere at Bryant Park's winter village."
+   },
+   {
+    "id": 1286,
+    "name": "Grand Central Holiday Fair",
+    "reason": "A holiday fair inside Grand Central is an easy, festive wander with gifts and treats to browse."
+   },
+   {
+    "id": 1139,
+    "name": "Bluey's Aussie Christmas",
+    "reason": "A Bluey-themed Christmas event at Hudson Yards, a playful pick if you like cartoons and holiday cheer."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "A hit Broadway musical that guarantees a night of entertainment."
+   },
+   {
+    "id": 307,
+    "name": "Harry Potter and the Cursed Child",
+    "reason": "A big-stage Broadway fantasy for an immersive, fun night out."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "A holiday pop concert at Madison Square Garden with a lineup of chart artists for a high-energy night."
+   },
+   {
+    "id": 1334,
+    "name": "Winter Lantern Festival",
+    "reason": "Glowing lanterns to stroll through make for a pretty, offbeat evening."
+   },
+   {
+    "id": 757,
+    "name": "Holiday Nostalgia Rides",
+    "reason": "Ride vintage subway cars with a holiday theme for a quirky, nostalgic outing."
+   },
+   {
+    "id": 1290,
+    "name": "Loaf on Paper Holiday Pop-Up feat. Miffy and Moomin",
+    "reason": "A cute holiday pop-up with Miffy and Moomin merchandise, fun if you like character goods."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "error": null,
+  "seconds": 7,
+  "note": "Rerun.",
+  "picks": [
+   {
+    "id": 1365,
+    "name": "NYRR Open Run: Brooklyn Bridge Park",
+    "reason": "A weekday evening group run along the waterfront, an easy way to meet other runners as a newcomer and keep up your running."
+   },
+   {
+    "id": 1311,
+    "name": "NYRR Open Run: Astoria Park",
+    "reason": "A group Open Run in a well-known Queens park, a low-pressure way to run with people and meet some friendly faces."
+   },
+   {
+    "id": 1310,
+    "name": "NYRR Open Run: Inwood Hill Park",
+    "reason": "A group run through Inwood Hill Park's wooded trails, a good way to get to know other runners and the city."
+   },
+   {
+    "id": 1383,
+    "name": "NYRR Open Run: Flushing Meadows Corona Park",
+    "reason": "A group run at Flushing Meadows Corona Park, a chance to run with others and see a big NYC park."
+   },
+   {
+    "id": 1077,
+    "name": "2030: Coffee House & Open Mic ☕",
+    "reason": "A coffee house and open mic where you can sip coffee and meet fellow students, a good way to make friends at school."
+   },
+   {
+    "id": 1090,
+    "name": "Native Feast",
+    "reason": "A Native Feast is a food-centered campus event where you can try new dishes and chat with other students."
+   },
+   {
+    "id": 620,
+    "name": "Indian Regional Food Festival",
+    "reason": "An Indian regional food festival where you can taste a range of dishes and meet people over a meal."
+   },
+   {
+    "id": 964,
+    "name": "Club E.A.T Holiday Cookie Decorating Event",
+    "reason": "Holiday cookie decorating is a casual, social way to meet people and do something festive with food."
+   },
+   {
+    "id": 1240,
+    "name": "Cram with Cocoa",
+    "reason": "Cram with Cocoa offers a hot drink and a study break among fellow students."
+   },
+   {
+    "id": 1286,
+    "name": "Grand Central Holiday Fair",
+    "reason": "A holiday market in Grand Central with food and gifts to browse, a nice outing to share with your sister in December."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "A holiday market in Union Square to wander with your sister, with stalls to browse and treats to try."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "A holiday shopping village at Bryant Park with shops to explore, a festive outing for you and your sister."
+   },
+   {
+    "id": 1288,
+    "name": "2026 Chinatown Holiday Market",
+    "reason": "A Chinatown holiday market where you can browse small businesses, a fun stop with your sister."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "A holiday train show among the gardens, a festive outing to share with your sister."
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "error": null,
+  "seconds": 10,
+  "note": null,
+  "picks": [
+   {
+    "id": 1117,
+    "name": "Rockefeller Center Christmas Tree Lighting Ceremony",
+    "reason": "Watch the lighting of New York's most famous Christmas tree at Rockefeller Plaza, a yearly city tradition that makes a good pick for a reader with no stated interests."
+   },
+   {
+    "id": 1504,
+    "name": "Radio City Christmas Spectacular",
+    "reason": "See the Rockettes' holiday show at Radio City Music Hall, one of the city's best-known landmarks."
+   },
+   {
+    "id": 1116,
+    "name": "George Balanchine's The Nutcracker",
+    "reason": "Catch New York City Ballet's Nutcracker, a classic yearly holiday tradition."
+   },
+   {
+    "id": 1253,
+    "name": "New York Botanical Garden Holiday Train Show",
+    "reason": "Walk through the botanical garden's holiday train display, a well-known seasonal outing."
+   },
+   {
+    "id": 1158,
+    "name": "Bank of America Winter Village at Bryant Park — Holiday Shops",
+    "reason": "Browse the holiday shops and festive scene at Bryant Park's Winter Village."
+   },
+   {
+    "id": 1127,
+    "name": "Saks Fifth Avenue Holiday Light Show",
+    "reason": "Take in the light show on Saks Fifth Avenue's facade, a classic holiday sight on Fifth Avenue."
+   },
+   {
+    "id": 1503,
+    "name": "Grand Central Holiday Fair",
+    "reason": "Browse the holiday fair inside Grand Central Terminal, a famous landmark."
+   },
+   {
+    "id": 1125,
+    "name": "Union Square Holiday Market",
+    "reason": "Stroll the stalls at the Union Square Holiday Market, a long-running seasonal tradition."
+   },
+   {
+    "id": 1256,
+    "name": "AMNH Origami Holiday Tree",
+    "reason": "See the origami holiday tree at the American Museum of Natural History, a yearly museum tradition."
+   },
+   {
+    "id": 1128,
+    "name": "Museum of Ice Cream Pinkmas — Free Sprinkle Pool at Macy's",
+    "reason": "Jump into a sprinkle pool at Macy's Herald Square, a playful holiday stop at a famous department store."
+   },
+   {
+    "id": 1047,
+    "name": "Z100's Jingle Ball Presented by Capital One",
+    "reason": "Catch a big-name pop lineup at Madison Square Garden's Jingle Ball, a holiday concert tradition."
+   },
+   {
+    "id": 306,
+    "name": "Hamilton",
+    "reason": "See the Broadway hit Hamilton at the Richard Rodgers Theatre."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "error": null,
+  "seconds": 4,
+  "note": "Rerun: the first try failed (The model did not return valid JSON).",
+  "picks": [
+   {
+    "id": 1043,
+    "name": "Brooklyn Nets v. Boston Celtics (Kids Day)",
+    "reason": "Catch a Brooklyn Nets game with a kid-friendly Kids Day twist, a fitting nod to your Brooklyn interest."
+   },
+   {
+    "id": 1228,
+    "name": "Brooklyn Nets v. Oklahoma City Thunder",
+    "reason": "See the Brooklyn Nets take on the Thunder live at Barclays Center, a Brooklyn landmark."
+   },
+   {
+    "id": 1220,
+    "name": "Brooklyn Nets v. Dallas Mavericks",
+    "reason": "Watch the Brooklyn Nets face the Mavericks in a home game at Barclays Center."
+   },
+   {
+    "id": 1183,
+    "name": "Brent Faiyaz Live: I Spent The Night With Brent Faiyaz",
+    "reason": "Hear a live R&B set from Brent Faiyaz at Barclays Center in Brooklyn."
+   },
+   {
+    "id": 926,
+    "name": "Glamour Gals End of Semester Ice Skating",
+    "reason": "Go ice skating at the Roebling Rink in Brooklyn Bridge Park with a social crowd."
+   },
+   {
+    "id": 1365,
+    "name": "NYRR Open Run: Brooklyn Bridge Park",
+    "reason": "Join a free-form group run along the Brooklyn waterfront at Brooklyn Bridge Park."
+   },
+   {
+    "id": 905,
+    "name": "MTA Open Data for System Improvements",
+    "reason": "Hear a talk on how transit data improves the subway at the Transit Museum in Brooklyn."
+   }
+  ]
+ }
+]
