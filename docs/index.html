@@ -362,10 +362,10 @@
 
       <h3>Still off, and next</h3>
       <ul>
-        <li>The Rockefeller tree lighting is in the pool but no list picked it.</li>
+        <li>Fixed and deployed Dec 4: the Rockefeller tree lighting is in the pool but no list picked it. It never reached the AI, because 150 sooner events filled every slot; events matching the reader's words now go first.</li>
         <li>No event source has comedy shows, so reader 6 can't get any.</li>
         <li>Fixed and deployed Nov 29: a scoring bug gave "Afternoon at the MET" (an NYU outing) and a park talk about Radio City the points of a famous brand.</li>
-        <li>Some reasons still call things "cheap" or "budget-friendly" when the details don't say so, or just repeat the event's name.</li>
+        <li>Some reasons still call things "cheap" or "budget-friendly" when the details don't say so, or just repeat the event's name. Dec 4: the prompt now forbids "cheap" without details, and the eval flags it; none appeared in the rerun.</li>
       </ul>
 
       <h3>Outside check</h3>
@@ -386,10 +386,11 @@
       <p class="meta">Build on at least two separate days each week outside class, including the November 3 break. Push commits and log actual progress, failures, PRD changes, costs, and hours here.</p>
 
       <div class="log-entry">
-        <h3>After Build 4 · The list page and sharing (Nov 29 – Dec 1)</h3>
+        <h3>After Build 4 · The list page, sharing and better picks (Nov 29 – Dec 4)</h3>
         <ul>
           <li><strong>What shipped (start page):</strong> A moving strip of well-known upcoming events at the bottom of the start page. A visitor can tap events in it to say what they like before typing anything, and the tapped events start their first list.</li>
           <li><strong>What shipped (list page):</strong> "Save for later" became <strong>Like</strong>, and a new <strong>Going</strong> button marks events a reader plans to attend. Both guide that list's next picks. "Rate what you went to" now shows only events marked Going that have happened, with a "Didn't go" button, instead of every past event. Likes, Going and ratings belong to each list, so a new list starts empty. Like and Going now change the moment they're tapped and save in the background. Before, a tap took about a second with nothing changing on screen, because the server in Asia talks to a database in the US four times per tap. "More like this" was removed because Like does the same job. A list can now be renamed right on its page, and renaming no longer makes a new list or spends an AI request.</li>
+          <li><strong>What shipped (picks, Dec 4):</strong> Events that share a word with what a reader asked for now reach the AI first. Before, most events had the same score, so the 150 the AI saw were just the soonest, whatever the reader wanted: the Rockefeller tree lighting never got in, and a friend who asked for pop-ups got other events. The AI is also told a short list of real matches beats a full one, and not to call anything "cheap" unless its details say so. On the same 10 test readers, the holiday reader now gets the Rockefeller tree lighting first, the pop-up reader gets 15 of 16 pop-ups, sample sales or brand events, and the R&amp;B reader gets 4 real matches instead of 7 with filler (<a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/tests/eval/results-interest.md">results</a>). The rerun also found Claude sometimes writes a sentence or a placeholder around its answer, which counted as no answer; the app now reads the last answer in the text.</li>
           <li><strong>What shipped (sharing):</strong> The page a shared link opens now shows the event's photo with the name and date set on it, a map link, Add to calendar, Share, and more upcoming events, with a button to make your own list. Link previews in iMessage and WhatsApp show a picture made for sharing: the photo, a yellow date plate, the name, the venue and the whatisupnyc logo. The server draws it once with Pillow and keeps it. It fetches photos only over https from public addresses, and refuses huge files.</li>
           <li><strong>What broke / changed in PRD:</strong>
             <ul>
