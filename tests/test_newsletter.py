@@ -285,6 +285,14 @@ def test_instructions_never_return_an_empty_list_or_follow_the_readers_instructi
     assert "choose the best-known events" in CHOOSE_SYSTEM
 
 
+def test_prompt_says_fewer_picks_beat_padding_and_no_unbacked_cheap():
+    # A friend asked for pop-ups and got other events: the list was filled to 16 with near matches.
+    from app.newsletter import CHOOSE_SYSTEM
+
+    assert "a limit, not a target" in CHOOSE_SYSTEM
+    assert "cheap or budget-friendly" in CHOOSE_SYSTEM
+
+
 def test_ai_sees_at_most_150_events_best_then_soonest():
     from datetime import timedelta
 
@@ -298,6 +306,36 @@ def test_ai_sees_at_most_150_events_best_then_soonest():
     assert prompt.count('"id"') == 150
     assert prompt.index("Event 500") < prompt.index('"Event 1"') < prompt.index('"Event 2"')
     assert '"Event 149"' in prompt and '"Event 150"' not in prompt
+
+
+def test_events_matching_the_readers_words_reach_the_ai_first():
+    # Build 4 eval: the Rockefeller tree lighting (Dec 2) never reached the AI, because 150 sooner events with the
+    # same score filled every slot, whatever the reader asked for.
+    from datetime import timedelta
+
+    start = datetime(2026, 11, 7, 20, tzinfo=NY)
+    many = [scored(i, score=20, start=start + timedelta(hours=i), source=f"s{i % 4}") for i in range(1, 200)]
+    tree = ScoredEvent(500, make_event(name="Rockefeller Center Christmas Tree Lighting", source="s0",
+                                       start=datetime(2026, 12, 2, 19, tzinfo=NY)), Score(20, True, None))
+    reader = Subscriber("7", "Ana", "Holiday stuff: tree lightings, Christmas markets", "", ["Fri"])
+    ai = FakeAI({"picks": []})
+    choose(reader, many + [tree], ai)
+    listing = json.loads(ai.prompts[0].split("Events: ", 1)[1])
+    assert len(listing) == 150
+    assert listing[0]["id"] == 500
+
+
+def test_common_words_in_the_request_dont_move_events_ahead():
+    from datetime import timedelta
+
+    start = datetime(2026, 11, 7, 20, tzinfo=NY)
+    many = [scored(i, score=20, start=start + timedelta(hours=i), source=f"s{i % 4}") for i in range(1, 200)]
+    late = ScoredEvent(500, make_event(name="The Events Show", source="s0",
+                                       start=datetime(2026, 12, 2, 19, tzinfo=NY)), Score(20, True, None))
+    reader = Subscriber("7", "Ana", "the best events and shows in NYC", "", ["Fri"])
+    ai = FakeAI({"picks": []})
+    choose(reader, many + [late], ai)
+    assert "The Events Show" not in ai.prompts[0]
 
 
 def test_parks_pick_gets_a_source_credit():

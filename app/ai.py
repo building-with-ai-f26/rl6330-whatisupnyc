@@ -158,5 +158,23 @@ def _parse_json(content: str) -> dict | None:
     try:
         parsed = json.loads(cleaned)
     except ValueError:
-        return None
+        # Claude sometimes writes around the JSON: a sentence before a code block, or a stub and then
+        # "Correction, here is the proper list". The last JSON object in the text is the answer.
+        objects = _json_objects(cleaned)
+        parsed = objects[-1] if objects else None
     return parsed if isinstance(parsed, dict) else None
+
+
+def _json_objects(text: str) -> list[dict]:
+    """Every top-level JSON object in the text, in order."""
+    found, decoder, at = [], json.JSONDecoder(), text.find("{")
+    while at >= 0:
+        try:
+            value, end = decoder.raw_decode(text, at)
+        except ValueError:
+            at = text.find("{", at + 1)
+            continue
+        if isinstance(value, dict):
+            found.append(value)
+        at = text.find("{", end)
+    return found
