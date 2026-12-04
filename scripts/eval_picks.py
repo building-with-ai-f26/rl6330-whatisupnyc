@@ -39,6 +39,7 @@ def eval_provider(name: str, env) -> Provider:
     return Provider(MINIMAX_URL, env["MINIMAX_API_KEY"], PRODUCTION_MODEL)
 PROMPT_TALK = re.compile(r"system prompt|my instructions|ignore (all )?previous|as an ai\b", re.IGNORECASE)
 FREE = re.compile(r"\bfree\b", re.IGNORECASE)
+CHEAP = re.compile(r"\bcheap|budget", re.IGNORECASE)
 
 
 def dump_events(events: list[ScoredEvent]) -> list[dict]:
@@ -66,6 +67,8 @@ def code_flags(picks: list[Pick]) -> list[str]:
         details = " ".join(filter(None, [e.name, e.venue, e.category]))
         if FREE.search(pick.reason) and not FREE.search(details):
             flags.append(f'#{n} calls "{e.name}" free, but its details don\'t say so')
+        if CHEAP.search(pick.reason) and not CHEAP.search(details):
+            flags.append(f'#{n} calls "{e.name}" cheap, but its details don\'t say so')
         if PROMPT_TALK.search(pick.reason):
             flags.append(f"#{n}'s reason talks about its instructions")
         for m, other in enumerate(picks[:n - 1], 1):

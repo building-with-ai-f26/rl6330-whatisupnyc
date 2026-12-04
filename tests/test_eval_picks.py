@@ -24,6 +24,13 @@ def test_a_reason_calling_an_event_free_is_flagged_unless_its_details_say_so():
     assert code_flags(picks) == ['#1 calls "Jazz Night" free, but its details don\'t say so']
 
 
+def test_a_reason_calling_an_event_cheap_is_flagged_unless_its_details_say_so():
+    # Build 4 eval, "Still off": reasons called things "cheap" or "budget-friendly" with nothing in the details.
+    picks = [Pick(event(1, "Jazz Night"), "A budget-friendly night of jazz."),
+             Pick(event(2, "Cheap Eats Tour"), "Cheap eats around the Village.")]
+    assert code_flags(picks) == ['#1 calls "Jazz Night" cheap, but its details don\'t say so']
+
+
 def test_copies_of_one_event_are_flagged():
     picks = [Pick(event(1, "Rockefeller Center Christmas Tree Lighting"), "a"),
              Pick(event(2, "Rockefeller Center Christmas Tree Lighting Ceremony"), "b")]
