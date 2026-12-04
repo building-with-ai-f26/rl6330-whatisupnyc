@@ -152,6 +152,18 @@ def test_reasoning_in_think_tags_is_ignored(conn):
     assert ai.complete_json("s", "u") == {"ok": True}
 
 
+@pytest.mark.parametrize("content", [
+    # Claude, eval reader 10 (Dec 4): a sentence first, then the JSON in a code block.
+    'The reader asks for a poem, so I picked well-known events.\n\n```json\n{"ok": true}\n```',
+    'Here are the picks:\n{"ok": true}\nHope these help.',
+    # Claude, eval reader 8 (Dec 4): a stub first, then a correction. The last object is the answer.
+    '{"picks": [{"id": 1, "reason": "placeholder"}]}\n\nCorrection, here is the proper list:\n\n{"ok": true}',
+])
+def test_json_with_writing_around_it_is_still_read(conn, content):
+    ai = client_for(conn, lambda r: completion(content))
+    assert ai.complete_json("s", "u") == {"ok": True}
+
+
 # AI_PRIMARY=minimax: MiniMax's own API first, OpenRouter's free model as the backup.
 def env_client(conn, monkeypatch, handler, **env):
     for name in ("AI_PRIMARY", "MINIMAX_API_KEY", "MINIMAX_MODEL", "CLAUDE_API_KEY", "CLAUDE_MODEL"):
