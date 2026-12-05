@@ -164,13 +164,13 @@
     <section id="live-demo">
       <h2>The product</h2>
       <p>
-        <strong>Current Status:</strong> Build 4: lists are now picked by Claude Sonnet 5.5 with a rewritten prompt, tested on 10 readers before and after (<a href="#evals">results below</a>). Since Build 3: live at <a href="https://whatisupnyc.com">whatisupnyc.com</a> for anyone, with reader accounts (email and password) instead of the pod password. A reader answers one question at a time, chooses a password, and sees their first list right away; the AI picks it from events collected and checked each morning. Security audit: <a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/SECURITY.md">SECURITY.md</a>.<br />
-        <strong>Demo:</strong> The start page as of November 29, with the moving strip of top events and pop-ups a visitor can tap to add to their first list; the "Making your list…" screen while the AI picks; and the list page with a real list Claude Sonnet 5.5 made in the Build 4 eval for the "holiday traditions" test reader (events as of November 28).
+        <strong>Current Status:</strong> Build 5: deploy checks and demo video in progress (<a href="#build-log">build log</a>). Build 4: lists are now picked by Claude Sonnet 5.5 with a rewritten prompt, tested on 10 readers before and after (<a href="#evals">results below</a>). Since Build 3: live at <a href="https://whatisupnyc.com">whatisupnyc.com</a> for anyone, with reader accounts (email and password) instead of the pod password. A reader answers one question at a time, chooses a password, and sees their first list right away; the AI picks it from events collected and checked each morning. Security audit: <a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/SECURITY.md">SECURITY.md</a>.<br />
+        <strong>Demo:</strong> The start page on December 5, with the moving strip of top events and pop-ups a visitor can tap to add to their first list; the "Making your list…" screen while the AI picks; and the list page a new test reader saw on December 5, right after signing up for holiday markets, live music and free museum nights (the yellow bar asks them to confirm their email).
       </p>
       <div class="shots">
         <img src="assets/start-page.png" alt="The start page: step 1 of 3 asks what kind of events you like, with a text box, 16 quick picks, and a moving strip of event cards with pictures along the bottom" />
         <img src="assets/loading.png" alt="A black screen saying Making your list, with a moving yellow bar and a note that it can take up to a minute" />
-        <img src="assets/list-page.png" alt="The list page for a reader who likes holiday traditions: Grand Central Holiday Fair, the AMNH Origami Holiday Tree, Bryant Park Winter Village, Union Square Holiday Market and the Saks light show, each with a picture, a one-line reason, Save for later and Share" />
+        <img src="assets/list-page.png" alt="Your list for Saturday, December 5: Grand Central Holiday Fair, Bryant Park Winter Village and Union Square Holiday Market, each with a picture, an Until date, a one-line reason, and Like, Going and Share buttons" />
       </div>
     </section>
 
@@ -384,6 +384,19 @@
     <section id="build-log">
       <h2>Weekly build log</h2>
       <p class="meta">Build on at least two separate days each week outside class, including the November 3 break. Push commits and log actual progress, failures, PRD changes, costs, and hours here.</p>
+
+      <div class="log-entry">
+        <h3>Build 5 · Deploy & Demo Video (Due Dec 7)</h3>
+        <ul>
+          <li><strong>What shipped:</strong> New screenshots of the live site from December 5 at the top of this page. A secret scan on December 5 with gitleaks found no keys in any of the repo's 223 commits on every branch, and none in the pages whatisupnyc.com sends to browsers (the start, sign-in, password and shared-event pages); the only key there is PostHog's, which is public by design. The scan of my own folder found keys only in <code>.env</code>, which git ignores. Spending caps: unchanged from Build 4 (Claude $50 a month, 50 AI requests a day).</li>
+          <li><strong>Unassisted test:</strong> TODO: who tried it without help, what they did, and the PostHog screenshot.</li>
+          <li><strong>Logs and rollback:</strong> TODO: where the build and runtime logs are, and the timed rollback.</li>
+          <li><strong>Demo video:</strong> TODO: link.</li>
+          <li><strong>Things learned with AI:</strong> TODO</li>
+          <li><strong>What broke / changed in PRD:</strong> TODO</li>
+          <li><strong>Cost & time this week:</strong> TODO</li>
+        </ul>
+      </div>
 
       <div class="log-entry">
         <h3>After Build 4 · The list page, sharing and better picks (Nov 29 – Dec 4)</h3>
