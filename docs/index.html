@@ -163,14 +163,18 @@
     <!-- DEMO / SCREENSHOT / VIDEO SHOWCASE -->
     <section id="live-demo">
       <h2>The product</h2>
+      <video controls preload="metadata" playsinline poster="assets/demo-poster.jpg" style="width: 100%; height: auto; border-radius: 6px; margin: 8px 0 16px; background: #0a0a0a">
+        <source src="assets/demo.mp4" type="video/mp4" />
+        Your browser can't play this video. <a href="assets/demo.mp4">Download the demo video</a>.
+      </video>
       <p>
-        <strong>Current Status:</strong> Build 4: lists are now picked by Claude Sonnet 5.5 with a rewritten prompt, tested on 10 readers before and after (<a href="#evals">results below</a>). Since Build 3: live at <a href="https://whatisupnyc.com">whatisupnyc.com</a> for anyone, with reader accounts (email and password) instead of the pod password. A reader answers one question at a time, chooses a password, and sees their first list right away; the AI picks it from events collected and checked each morning. Security audit: <a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/SECURITY.md">SECURITY.md</a>.<br />
-        <strong>Demo:</strong> The start page as of November 29, with the moving strip of top events and pop-ups a visitor can tap to add to their first list; the "Making your list…" screen while the AI picks; and the list page with a real list Claude Sonnet 5.5 made in the Build 4 eval for the "holiday traditions" test reader (events as of November 28).
+        <strong>Current Status:</strong> Build 5: deployed, tested by an unassisted visitor, and shown in the demo video above (<a href="#build-log">build log</a>). Build 4: lists are now picked by Claude Sonnet 5.5 with a rewritten prompt, tested on 10 readers before and after (<a href="#evals">results below</a>). Since Build 3: live at <a href="https://whatisupnyc.com">whatisupnyc.com</a> for anyone, with reader accounts (email and password) instead of the pod password. A reader answers one question at a time, chooses a password, and sees their first list right away; the AI picks it from events collected and checked each morning. Security audit: <a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/SECURITY.md">SECURITY.md</a>.<br />
+        <strong>Demo:</strong> The start page on December 5, with the moving strip of top events and pop-ups a visitor can tap to add to their first list; the "Making your list…" screen while the AI picks; and the list page a new test reader saw on December 5, right after signing up for holiday markets, live music and free museum nights (the yellow bar asks them to confirm their email).
       </p>
       <div class="shots">
         <img src="assets/start-page.png" alt="The start page: step 1 of 3 asks what kind of events you like, with a text box, 16 quick picks, and a moving strip of event cards with pictures along the bottom" />
         <img src="assets/loading.png" alt="A black screen saying Making your list, with a moving yellow bar and a note that it can take up to a minute" />
-        <img src="assets/list-page.png" alt="The list page for a reader who likes holiday traditions: Grand Central Holiday Fair, the AMNH Origami Holiday Tree, Bryant Park Winter Village, Union Square Holiday Market and the Saks light show, each with a picture, a one-line reason, Save for later and Share" />
+        <img src="assets/list-page.png" alt="Your list for Saturday, December 5: Grand Central Holiday Fair, Bryant Park Winter Village and Union Square Holiday Market, each with a picture, an Until date, a one-line reason, and Like, Going and Share buttons" />
       </div>
     </section>
 
@@ -362,10 +366,10 @@
 
       <h3>Still off, and next</h3>
       <ul>
-        <li>The Rockefeller tree lighting is in the pool but no list picked it.</li>
+        <li>Fixed and deployed Dec 4: the Rockefeller tree lighting is in the pool but no list picked it. It never reached the AI, because 150 sooner events filled every slot; events matching the reader's words now go first.</li>
         <li>No event source has comedy shows, so reader 6 can't get any.</li>
         <li>Fixed and deployed Nov 29: a scoring bug gave "Afternoon at the MET" (an NYU outing) and a park talk about Radio City the points of a famous brand.</li>
-        <li>Some reasons still call things "cheap" or "budget-friendly" when the details don't say so, or just repeat the event's name.</li>
+        <li>Some reasons still call things "cheap" or "budget-friendly" when the details don't say so, or just repeat the event's name. Dec 4: the prompt now forbids "cheap" without details, and the eval flags it; none appeared in the rerun.</li>
       </ul>
 
       <h3>Outside check</h3>
@@ -384,6 +388,42 @@
     <section id="build-log">
       <h2>Weekly build log</h2>
       <p class="meta">Build on at least two separate days each week outside class, including the November 3 break. Push commits and log actual progress, failures, PRD changes, costs, and hours here.</p>
+
+      <div class="log-entry">
+        <h3>Build 5 · Deploy & Demo Video (Due Dec 7)</h3>
+        <ul>
+          <li><strong>What shipped:</strong> New screenshots of the live site from December 5 at the top of this page. A secret scan on December 5 with gitleaks found no keys in any of the repo's 223 commits on every branch, and none in the pages whatisupnyc.com sends to browsers (the start, sign-in, password and shared-event pages); the only key there is PostHog's, which is public by design. The scan of my own folder found keys only in <code>.env</code>, which git ignores. Spending caps: unchanged from Build 4 (Claude $50 a month, 50 AI requests a day). Session replay now records the list page too (deployed December 6), so a reader's whole visit can be watched; their name, the page title and their list names are blanked out in the browser before anything reaches PostHog, and pages whose address carries a private token are still never recorded. A list-page replay showed up in PostHog the same evening.</li>
+          <li><strong>Unassisted test:</strong> On December 1 at 11:24 AM, a visitor I don't know signed up on whatisupnyc.com with no help from me (a Mac in the US, by PostHog's record). The session replay shows them typing what they like, choosing days, filling in the account step and reaching "Making your list…", 43 seconds in all; PostHog's pageviews then show their list page loading. The replay stops there because list pages weren't recorded yet.
+            <figure style="margin: 12px 0 0">
+              <img style="width: 100%; height: auto; border-radius: 6px" src="assets/posthog-user-test.png" alt="PostHog session replay of an anonymous visitor on whatisupnyc.com five days ago: 43 seconds, paused on the Making your list screen, with thumbnails below of the steps they went through: what kind of events, which days, and the account step" />
+              <figcaption style="margin-top: 8px; font-size: 0.9em">PostHog session replay of the December 1 visitor, paused on "Making your list…". Typed text is hidden in replays.</figcaption>
+            </figure></li>
+          <li><strong>Logs and rollback:</strong> Runtime logs: <code>journalctl -u whatisupnyc</code> on the server for the web app (startups, errors, each request) and <code>journalctl -u whatisupnyc-pipeline</code> for the morning collection. Caddy keeps no access log for whatisupnyc on purpose, because requests can carry reader emails. Build logs: the app has no build step (a deploy is <code>git pull</code> and a restart), and this Product Page's builds are under the repo's Actions tab ("pages build and deployment"). Rollback drill on December 5, after a backup: the server switched from the current release (PR #53) back to the one before it (PR #52) and restarted until the site answered, in 8.3 seconds, then went forward again in 8.2 seconds; whatisupnyc.com answered normally after each step. A release that changed the database would also need the database dump restored, which takes longer.</li>
+          <li><strong>Demo video:</strong> <a href="#live-demo">at the top of this page</a> (1 min 46 s, <a href="assets/demo.mp4">MP4 file</a>): the problem, a new reader signing up and getting their list on the live site, and the PostHog evidence. It has captions and no voiceover.</li>
+          <li><strong>Things learned with AI:</strong> TODO</li>
+          <li><strong>What broke / changed in PRD:</strong> TODO</li>
+          <li><strong>Cost & time this week:</strong> $22.52 of Claude Code usage as reported by /usage · TODO: hours</li>
+        </ul>
+      </div>
+
+      <div class="log-entry">
+        <h3>After Build 4 · The list page, sharing and better picks (Nov 29 – Dec 4)</h3>
+        <ul>
+          <li><strong>What shipped (start page):</strong> A moving strip of well-known upcoming events at the bottom of the start page. A visitor can tap events in it to say what they like before typing anything, and the tapped events start their first list.</li>
+          <li><strong>What shipped (list page):</strong> "Save for later" became <strong>Like</strong>, and a new <strong>Going</strong> button marks events a reader plans to attend. Both guide that list's next picks. "Rate what you went to" now shows only events marked Going that have happened, with a "Didn't go" button, instead of every past event. Likes, Going and ratings belong to each list, so a new list starts empty. Like and Going now change the moment they're tapped and save in the background. Before, a tap took about a second with nothing changing on screen, because the server in Asia talks to a database in the US four times per tap. "More like this" was removed because Like does the same job. A list can now be renamed right on its page, and renaming no longer makes a new list or spends an AI request.</li>
+          <li><strong>What shipped (picks, Dec 4):</strong> Events that share a word with what a reader asked for now reach the AI first. Before, most events had the same score, so the 150 the AI saw were just the soonest, whatever the reader wanted: the Rockefeller tree lighting never got in, and a friend who asked for pop-ups got other events. The AI is also told a short list of real matches beats a full one, and not to call anything "cheap" unless its details say so. On the same 10 test readers, the holiday reader now gets the Rockefeller tree lighting first, the pop-up reader gets 15 of 16 pop-ups, sample sales or brand events, and the R&amp;B reader gets 4 real matches instead of 7 with filler (<a href="https://github.com/building-with-ai-f26/rl6330-whatisupnyc/blob/main/tests/eval/results-interest.md">results</a>). The rerun also found Claude sometimes writes a sentence or a placeholder around its answer, which counted as no answer; the app now reads the last answer in the text.</li>
+          <li><strong>What shipped (sharing):</strong> The page a shared link opens now shows the event's photo with the name and date set on it, a map link, Add to calendar, Share, and more upcoming events, with a button to make your own list. Link previews in iMessage and WhatsApp show a picture made for sharing: the photo, a yellow date plate, the name, the venue and the whatisupnyc logo. The server draws it once with Pillow and keeps it. It fetches photos only over https from public addresses, and refuses huge files.</li>
+          <li><strong>What broke / changed in PRD:</strong>
+            <ul>
+              <li>PostHog showed a reader tapping Like and "More like this" and seeing nothing happen, which is how the slow buttons were found.</li>
+              <li>A shared link opened as raw error code: the phone's share sheet glued the message onto the end of the link. Links like that now open the event, and Share sends only the name and the link.</li>
+              <li>Renaming a list on the Preferences page quietly made a whole new list.</li>
+              <li>The first preview picture was a 1.3 MB PNG, over WhatsApp's roughly 300 KB limit; it's now a JPEG of about 180 KB.</li>
+              <li>An automated security review of the preview code found that event text could add lines to the calendar file and that a small file could hold a huge picture; both fixed.</li>
+              <li>SECURITY.md and the economics section now state Claude's $50 monthly spending cap, with a PostHog screenshot from the live site.</li>
+            </ul></li>
+        </ul>
+      </div>
 
       <div class="log-entry">
         <h3>Build 4 · Test & Improve, Track A: Output Quality (Due Nov 30)</h3>
