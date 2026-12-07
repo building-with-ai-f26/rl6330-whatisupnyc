@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   {% include "partials/head.html" %}
-  <title>List for {{ subscriber.name }} | whatisupnyc</title>
+  <title>Your list | whatisupnyc</title>
   <style>
     {% include "partials/base.css" %}
     :root { --curb: #efefec; }
@@ -76,12 +76,12 @@
   <main>
     <div class="wide">
       {% if lists|length > 1 or can_add_list %}
-      <nav class="lists" aria-label="Your lists">
+      <nav class="lists ph-mask" aria-label="Your lists">
         {% for id, title in lists %}<a href="/newsletter{% if not loop.first %}?list={{ id }}{% endif %}" data-opening{% if id == list_id %} aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}
         {% if can_add_list %}<a class="add" href="/lists/new">+ Add a list</a>{% endif %}
         <a class="rename" href="/preferences{{ list_query }}#title">Rename</a>
       </nav>
-      <form class="rename-form" method="post" action="/lists/rename{{ list_query }}" hidden>
+      <form class="rename-form ph-mask" method="post" action="/lists/rename{{ list_query }}" hidden>
         <label for="list-title">Name of this list</label>
         <input id="list-title" name="title" value="{{ subscriber.title }}" maxlength="40" required autocomplete="off">
         <button type="submit">Save</button>
@@ -89,7 +89,7 @@
       </form>
       {% endif %}
       <h1>Your list for {{ list_day }}</h1>
-      <p class="for">For {{ subscriber.name }}. Like what catches your eye and mark what you're going to: both guide this list's next picks.</p>
+      <p class="for ph-mask">For {{ subscriber.name }}. Like what catches your eye and mark what you're going to: both guide this list's next picks.</p>
       {% if banner %}<p class="notice" role="status">{{ banner }}</p>{% endif %}
       {% if error %}<p class="notice" role="status">{{ error }}</p>{% endif %}
 

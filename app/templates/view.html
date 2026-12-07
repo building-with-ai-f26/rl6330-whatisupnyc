@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   {% include "partials/head.html" %}
-  <title>List for {{ subscriber.name }} | whatisupnyc</title>
+  <title>Your list | whatisupnyc</title>
   <style>
     {% include "partials/base.css" %}
     .sign { padding-bottom: 24px; }
@@ -23,7 +23,7 @@
   </header>
   <main>
     <div class="column">
-      <p class="for">For {{ subscriber.name }}. <a href="/preferences">Edit my preferences</a></p>
+      <p class="for ph-mask">For {{ subscriber.name }}. <a href="/preferences">Edit my preferences</a></p>
       {% if banner %}<p class="notice" role="status">{{ banner }}</p>{% endif %}
       {% if error %}<p class="notice" role="status">{{ error }}</p>{% endif %}
       {% if body %}<div id="issue">{{ body|safe }}</div>{% endif %}

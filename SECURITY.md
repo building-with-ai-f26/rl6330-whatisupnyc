@@ -114,7 +114,7 @@ Everything they found was fixed with a test that failed first, or kept as a reco
 | Per-account limits let a stranger lock you out of your own account | Only wrong passwords count, per account *and* address; reset limits are silent |
 | Wrong guesses sent at the same moment slipped under the limit | A try is reserved before Supabase is asked, then given back if the password was right, and the limiter takes a lock |
 | The rate limiter could be made to do too much work or use too much memory, and IPv6 addresses could be rotated | A cap on tracked visitors, clean-up at most once a minute, IPv6 counted by /64 |
-| Email-link tokens could reach analytics | PostHog hides `token_hash` in every event; recording is off on the list, reset and confirm pages |
+| Email-link tokens could reach analytics | PostHog hides `token_hash` in every event; recording is off on pages whose address carries a token (old emailed lists, reset, confirm); the list page is recorded with the reader's name and every typed field blanked out |
 | The deploy notes would have broken production | A step-by-step one-time deploy order in `AGENTS.md` |
 
 Also checked, with tests:

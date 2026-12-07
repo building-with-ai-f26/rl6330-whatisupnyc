@@ -31,6 +31,24 @@ def test_dashboard_shows_cards_with_pictures_and_reasons(conn, sites):
     assert '<img src=""' not in html and 'src="None"' not in html  # no picture: a plain block instead
 
 
+def test_replays_blank_out_the_readers_name_on_the_list_page(conn, sites):
+    add_events(conn, "Jazz Night", "Comedy Cellar")
+    client = client_for(conn, sites, ChoosingAI(2), posthog_key="phc_test")
+    signed_in_ana(client)
+    open_list(client)
+    html = client.get("/newsletter").text
+    assert 'maskTextSelector: ".ph-mask"' in html
+    greeting = html[html.index('<p class="for'):]
+    greeting = greeting[:greeting.index("</p>")]
+    assert "Ana" in greeting and "ph-mask" in greeting
+    # PostHog sends the page title with every pageview and shows it in replays: no name there.
+    title = html[html.index("<title>"):html.index("</title>")]
+    assert "Ana" not in title
+    # List names are the reader's own words: blanked out in replays too.
+    assert '<nav class="lists ph-mask"' in html or "<nav" not in html
+    assert 'class="rename-form ph-mask"' in html or "rename-form" not in html
+
+
 def test_dashboard_never_shows_scores(conn, sites):
     client, ai, ids = ready(conn, sites)
     html = client.get("/newsletter").text.lower()
