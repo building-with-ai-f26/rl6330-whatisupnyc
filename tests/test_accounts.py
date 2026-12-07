@@ -283,8 +283,12 @@ def test_analytics_never_sees_email_link_tokens_or_records_private_pages(conn, s
     html = client_for(conn, sites, posthog_key="phc_test").get("/reset?token_hash=secret-hash&type=recovery").text
     assert "token_hash=:token" in html  # hidden from every event before it leaves the browser
     pages = html[html.index("var privatePages"):html.index("posthog.init(")]
-    for private in ['"/newsletter"', '"/reset"', '"/confirm"']:
+    # Pages whose address carries a private token are never recorded: old emailed list links
+    # (/newsletter/<token>), the email version, and the reset and confirm pages.
+    for private in ['"/newsletter/"', '"/reset"', '"/confirm"']:
         assert private in pages
+    # The list page itself (/newsletter) is recorded, so replays show how readers use it.
+    assert '"/newsletter"' not in pages
 
 
 def test_confirming_ends_the_strangers_first_look(conn, sites):
