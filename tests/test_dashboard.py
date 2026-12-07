@@ -41,6 +41,12 @@ def test_replays_blank_out_the_readers_name_on_the_list_page(conn, sites):
     greeting = html[html.index('<p class="for'):]
     greeting = greeting[:greeting.index("</p>")]
     assert "Ana" in greeting and "ph-mask" in greeting
+    # PostHog sends the page title with every pageview and shows it in replays: no name there.
+    title = html[html.index("<title>"):html.index("</title>")]
+    assert "Ana" not in title
+    # List names are the reader's own words: blanked out in replays too.
+    assert '<nav class="lists ph-mask"' in html or "<nav" not in html
+    assert 'class="rename-form ph-mask"' in html or "rename-form" not in html
 
 
 def test_dashboard_never_shows_scores(conn, sites):
