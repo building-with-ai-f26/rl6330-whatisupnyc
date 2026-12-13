@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
   {% include "partials/head.html" %}
-  <title>whatisupnyc</title>
+  <title>whatisupnyc: NYC events picked for you</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ page_url }}">
+  <meta property="og:title" content="whatisupnyc: NYC events picked for you">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:site_name" content="whatisupnyc">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   {#- Marks the page as "JavaScript on" before it paints, so the steps never flash as one long form. #}
   <script>document.documentElement.className += " js";</script>
   <style>
