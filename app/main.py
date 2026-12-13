@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import quote_plus
+from xml.sax.saxutils import escape as xml_escape
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -60,6 +61,13 @@ TEMPLATES = {
     "Family and kids": "Family-friendly events and things to do with kids.",
     "Meet people": "Social events, meetups, and ways to meet new people.",
 }
+DESCRIPTION = (
+    "A short, free list of NYC events picked for what you like and the days you're free: concerts, comedy, "
+    "art, markets, free outdoor events and more, checked before they reach you."
+)
+# Pages that belong to one reader, or are forms: robots.txt asks crawlers to stay out.
+PRIVATE_PATHS = ["/newsletter", "/preferences", "/lists", "/api/", "/events/", "/subscribers", "/paste",
+                 "/signin", "/signout", "/forgot", "/reset", "/confirm"]
 AI_BUSY = "The AI model is busy right now. Your events are saved, so please try again in a little while."
 AUTH_DOWN = "Sign-in is down right now, please try again in a little while."
 # The list page's second step: it makes the new list while the reader sees "Making your list…".
@@ -205,7 +213,8 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         cards = [card(item, now=now) for item in strip.events(d.conn, now)]
         html = page(
             "index.html", days=DAYS, templates=TEMPLATES, message=message, form=form, strip=cards,
-            has_login=has_login, send_hours=SEND_TIMES,
+            has_login=has_login, send_hours=SEND_TIMES, indexable=True, description=DESCRIPTION,
+            page_url=str(request.base_url),
         )
         return HTMLResponse(html, status_code=status_code)
 
@@ -786,11 +795,30 @@ def create_app(deps: AppDeps | None = None) -> FastAPI:
         base = str(request.base_url).rstrip("/")
         place = ", ".join(part for part in (event.event.venue, event.event.city or "New York") if part)
         more = [card(other, now=now) for other in strip.events(d.conn, now) if other.id != event.id][:6]
+        page_url, preview_image = f"{base}/e/{event.id}", f"{base}/e/{event.id}/preview.jpg"
         return HTMLResponse(page(
-            "event.html", item=item, more=more, page_url=f"{base}/e/{event.id}",
-            preview_image=f"{base}/e/{event.id}/preview.jpg",
+            "event.html", item=item, more=more, page_url=page_url, preview_image=preview_image, indexable=True,
+            event_data=share_card.event_data(event.event, page_url, preview_image),
             map_url="https://www.google.com/maps/search/?api=1&query=" + quote_plus(place) if event.event.venue else "",
         ))
+
+    @app.get("/robots.txt")
+    def robots(request: Request):
+        """Crawlers may read the start page and public event pages; everything else is a reader's own."""
+        base = str(request.base_url).rstrip("/")
+        lines = ["User-agent: *", *(f"Disallow: {path}" for path in PRIVATE_PATHS), f"Sitemap: {base}/sitemap.xml"]
+        return PlainTextResponse("\n".join(lines) + "\n")
+
+    @app.get("/sitemap.xml")
+    def sitemap(request: Request):
+        """The start page and every upcoming event with a public page."""
+        base = xml_escape(str(request.base_url).rstrip("/"))
+        events = db.eligible_events(get_deps().conn, get_deps().clock())
+        urls = [f"{base}/"] + [f"{base}/e/{event.id}" for event in events]
+        body = "".join(f"<url><loc>{url}</loc></url>" for url in urls)
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
+        return Response(xml, media_type="application/xml")
 
     @app.get("/e/{event_id}/calendar.ics")
     def shared_event_calendar(request: Request, event_id: str):

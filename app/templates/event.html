@@ -14,6 +14,9 @@
   <meta property="og:site_name" content="whatisupnyc">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{ page_url }}">
+  {#- tojson escapes <, > and &, so an event's name can't end this script early. #}
+  <script type="application/ld+json">{{ event_data|tojson }}</script>
   <style>
     {% include "partials/base.css" %}
     .sign { padding-bottom: 24px; }

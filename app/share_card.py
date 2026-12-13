@@ -1,4 +1,5 @@
-"""What a shared event link needs besides its page: the picture link previews show, and a calendar file.
+"""What a shared event link needs besides its page: the picture link previews show, a calendar file, and the
+event data search engines read.
 
 The preview is 1200 x 630 (the size iMessage, WhatsApp and others expect): the event's photo, darkened at
 the bottom, with the date on a taxi-yellow plate, the name and the venue, and the whatisupnyc mark. It is
@@ -214,3 +215,29 @@ def calendar_file(event_id: int, event, page_url: str, now: datetime) -> str:
         "END:VEVENT", "END:VCALENDAR",
     ]
     return "".join(_fold(line) + "\r\n" for line in lines)
+
+
+def event_data(event, page_url: str, picture_url: str) -> dict:
+    """The event as schema.org data, which lets Google show it in its event listings. Only what the page
+    already shows: never scores or where the event was found."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": event.name,
+        "startDate": event.start.isoformat(),
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": {
+            "@type": "Place",
+            "name": event.venue,
+            "address": {"@type": "PostalAddress", "addressLocality": event.city or "New York",
+                        "addressRegion": "NY", "addressCountry": "US"},
+        },
+        "image": [event.image_url or picture_url],
+        "url": page_url,
+    }
+    if event.end:
+        data["endDate"] = event.end.isoformat()
+    if event.organizer:
+        data["organizer"] = {"@type": "Organization", "name": event.organizer}
+    return data
