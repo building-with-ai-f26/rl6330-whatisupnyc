@@ -1,44 +1,39 @@
-# Sponsor Memo — Invest, Maintain, or Sunset
+# Sponsor Memo: whatisupnyc
 
-Keep the finished memo to **one page**. Publish it here, link it from your Product Page, and submit in Icerynk.
+**Product:** [whatisupnyc.com](https://whatisupnyc.com), a short, personalized list of NYC events for people new to the city
+**Builder:** Ryan · December 14, 2026
 
-**Due:** Monday, Dec 14, 2026 at noon, New York time  
-**Product:** [Project Name] ([Live URL](#))  
-**Builder:** [Your Name]
+## Decision: Continue, with almost no new features
 
----
+The product works end to end. Every morning it collects events from eight kinds of sources (Ticketmaster, NYC Parks, NYU Engage, museum calendars and more), checks each one in plain code, has Claude pick each reader's list only from checked events, and emails it at the hour they choose. What it lacks is readers. My classmates signed up, but almost nobody came back. So the next three months aren't for new features. They're for learning SEO (search engine optimization) and getting visitors from Google instead of from my friends.
 
-## 1. Executive Call: `[INVEST / MAINTAIN / SUNSET]`
-*In 2–3 sentences, state your recommendation to a sponsor and the primary evidence behind your call.*
+**Evidence:** From Nov 23 to Dec 13, PostHog counted 66 unique visitors to whatisupnyc.com. 8 accounts were made, by 6 people, since two signed up twice. Half confirmed their email, only one signed in again after the first day, and two still get the daily email. Quality isn't the problem: in the Build 4 eval, Claude Sonnet 5.5 handled 5 of 5 vague or hostile test readers, returned 10 of 10 lists, and made each in 2 to 7 seconds. The problem is reach and habit. Friends saw it once, because I asked them to.
 
----
+## What I realistically need
 
-## 2. Real Usage & Evidence
-*Who actually used the product (outside of you), what job did they use it for, and what happened?*
+Not more AI. The AI is one call per list, and the eval says it's good enough. What I need:
 
-- **Users & sessions (with PostHog evidence):** 
-- **What worked in their hands:** 
-- **Where they got stuck or what broke:** 
+1. **Search traffic.** Every checked event already has its own public page. They now carry search-engine data (titles, descriptions, schema.org Event markup and a sitemap; PR #58), so each one can show up in Google's event results. Next comes Search Console, pages people actually search for ("free things to do in NYC this weekend"), and measuring which pages bring visitors who sign up.
+2. **Time, not money.** I'll do this myself as a learning project.
 
----
+## Fixed costs (3 months)
 
-## 3. Total Cost of Ownership (TCO) & Unit Economics
-*Total what it actually cost to build and run over the 6-week sprint.*
-
-| Cost Category | Actual Spend | Notes |
+| Item | Cost | Notes |
 | :--- | :--- | :--- |
-| **Coding Agent / Build Tokens** | `$` | |
-| **Runtime Inference / API Calls** | `$` | Avg `$___` per user task |
-| **Hosting & Infrastructure** | `$` | |
-| **Builder Hours** | `___ hrs` | |
-| **Total Sprint Cost** | **`$___` + `___ hrs`** | |
+| Server (VPS) | $0 | Runs on a server I already have, with spare capacity |
+| Domain whatisupnyc.com | $0 | Paid for another year; a standard domain renews for about $10–20 a year |
+| Claude Max | $0 extra ($100/month) | I keep it anyway for daily work; it covers building |
+| Supabase, Resend, PostHog, event APIs | $0 | Free plans. Supabase's free plan pauses idle projects and has no backups, so I back up by hand |
+| **Total** | **$0 extra** | **$300 if Claude Max is counted in full** |
 
----
+## Variable costs (per reader)
 
-## 4. What Broke (and How You Recovered)
-*Name the most important failure modes—deterministic bugs, model hallucinations, latency, security/ops issues—and what your tests/evals caught (or missed).*
+- **One list is one Claude Sonnet 5.5 call:** about 9,000 tokens in (the 150 events the AI sees) and a short answer, so **about $0.03 a list**. Measured: $0.33 for the 10-reader eval.
+- A reader gets at most one new list a day, so **a daily reader costs about $0.90 a month**.
+- Collecting events is free: free API tiers and plain code.
+- Email (Resend) is free up to 3,000 a month, about 100 daily readers; after that it's $20 a month.
+- **Ceiling:** the app allows at most 50 AI calls a day, so AI can't cost more than about $1.65 a day ($50 a month). At 100 daily readers I'd raise the cap, and AI would cost about $90 a month.
 
----
+## Domain expertise and meetings
 
-## 5. Risks & Next 30 Days
-*If we **Invest** or **Maintain**, what are the top operational, security, or cost risks, and what is the concrete 30-day plan? If we **Sunset**, what did we learn and what should be archived?*
+Neither, for now. SEO is the skill I want to learn by doing. I'll ask for help if the experiment works and the next step is partnerships, like permission from event sites that ban automated collection.
